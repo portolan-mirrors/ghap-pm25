@@ -206,8 +206,9 @@ jobs:
   # commit, re-run the recipes against the publication; when an output moved
   # (a new or re-versioned year), rebuild the docs, publish the metadata and
   # commit. A failure before the publish leaves the committed, published
-  # version intact; one after it (all pushes refused) leaves the bucket's docs
-  # ahead of main until the job is rerun.
+  # version intact; one after it (all pushes refused, or the guard stopping
+  # the push loop) leaves the bucket's docs ahead of main until this job is
+  # re-run with 'Re-run failed jobs'.
   rerecord:
     needs: [sync, commit]
     if: needs.commit.result == 'success'
@@ -264,7 +265,8 @@ jobs:
             if [ -n "$changed" ]; then
               echo "main changed these since $start:"
               echo "$changed"
-              echo "run the sync again to re-record from the current main"
+              echo "use 'Re-run failed jobs' on this run: it re-records from the current main"
+              echo "(a new sync run finds nothing due and skips this job)"
               exit 1
             fi
           }
