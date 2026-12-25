@@ -205,7 +205,9 @@ jobs:
   # The docs print each recipe's output (state/queries.json). After the
   # commit, re-run the recipes against the publication; when an output moved
   # (a new or re-versioned year), rebuild the docs, publish the metadata and
-  # commit. A failure here leaves the committed, published version intact.
+  # commit. A failure before the publish leaves the committed, published
+  # version intact; one after it (all pushes refused) leaves the bucket's docs
+  # ahead of main until the job is rerun.
   rerecord:
     needs: [sync, commit]
     if: needs.commit.result == 'success'
@@ -218,6 +220,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: main
+          fetch-depth: 0
 
       - name: Install tooling (system Python and GDAL)
         run: |
@@ -248,17 +251,39 @@ jobs:
           role-session-name: ${{ github.event.repository.name }}-${{ github.run_id }}
           aws-region: us-west-2
 
-      - name: Publish and commit the new outputs
+      # Commit first, bring the commit onto the current main (stopping if the
+      # generator, the catalog or the states changed meanwhile), publish, then
+      # push with the commit job's bounded fetch, guard and rebase loop.
+      - name: Commit, publish and push the new outputs
         if: steps.rerun.outputs.moved == 'true'
         run: |
           set -euo pipefail
-          python tools/publish.py --confirm
+          start=$(git rev-parse HEAD)
+          guard() {
+            changed=$(git diff --name-only "$start" "$1" -- catalog state tools requirements.txt)
+            if [ -n "$changed" ]; then
+              echo "main changed these since $start:"
+              echo "$changed"
+              echo "run the sync again to re-record from the current main"
+              exit 1
+            fi
+          }
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A state catalog
           git commit -m "chore(sync): re-record the documented outputs" \
             -m "Recorded by .github/workflows/sync.yml after the sync published."
-          git push origin HEAD:main
+          git fetch origin main
+          guard origin/main
+          git rebase origin/main
+          python tools/publish.py --confirm
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then exit 0; fi
+            git fetch origin main
+            guard origin/main
+            git rebase origin/main
+          done
+          exit 1
 
   # After every real run that changed something: the published copies of the
   # tracked files equal main, and the documented queries run.
