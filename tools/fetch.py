@@ -73,10 +73,14 @@ def year_records(main: dict) -> dict[int, str]:
     """Map year -> record id from the main record's description links."""
     desc = main["metadata"]["description"]
     out: dict[int, str] = {}
-    pat = r'href="([^"]+)"[^>]*>(?:<[^>]+>)*GlobalHighPM<sub>2\.5</sub> \((\d{4})\)'
+    pm = r"(?:PM<sub>2\.5</sub>|PM₂\.₅|PM2\.5)"
+    pat = r'href="([^"]+)"[^>]*>(?:<[^>]+>)*GlobalHigh' + pm + r" \((\d{4})\)"
     for m in re.finditer(pat, desc):
         rid = re.sub(r"^.*?(?:zenodo\.|records/)", "", m.group(1)).strip("/")
         out[int(m.group(2))] = rid
+    if not out:
+        raise SystemExit("found no per-year record links in the main record's description; "
+                         "its format changed: update fetch.year_records")
     return out
 
 
@@ -138,11 +142,20 @@ def download(e: dict, dest: Path) -> None:
     if dest.exists() and dest.stat().st_size == e["size"] and md5sum(dest) == e["md5"]:
         return
     tmp = dest.with_suffix(".part")
+    delay = 30.0
     for attempt in range(4):
         t0 = time.monotonic()
-        with get(e["url"], stream=True) as r, tmp.open("wb") as f:
-            for chunk in r.iter_content(1 << 20):
-                f.write(chunk)
+        try:
+            with get(e["url"], stream=True) as r, tmp.open("wb") as f:
+                for chunk in r.iter_content(1 << 20):
+                    f.write(chunk)
+        except requests.RequestException as exc:
+            # A body cut off mid-stream: wait, then start the file again.
+            print(f"  {e['key']}: transfer broke ({exc!r}); retrying in {delay:.0f}s",
+                  file=sys.stderr)
+            time.sleep(delay)
+            delay = min(delay * 2, 1800)
+            continue
         got = md5sum(tmp)
         if got == e["md5"]:
             tmp.rename(dest)

@@ -20,12 +20,13 @@ with rasterio.open(url) as src:
 TIMESERIES = '''import duckdb
 import rasterio
 
-# Beijing's annual mean from 2000 on: list the yearly COGs from the item index,
-# then read one pixel from each (two or three range requests per year).
+# Beijing's annual mean, 2000 to 2022: list the yearly COGs from the item
+# index, then read one pixel from each (a few range requests per year).
 base = "https://data.source.coop/portolan-mirrors/ghap-pm25/pm25-yearly"
 rows = duckdb.sql(f"""
     SELECT id, assets.data.href AS href
-    FROM read_parquet('{base}/items.parquet') ORDER BY id""").fetchall()
+    FROM read_parquet('{base}/items.parquet')
+    WHERE id BETWEEN 'pm25-yearly-2000' AND 'pm25-yearly-2022' ORDER BY id""").fetchall()
 for item_id, href in rows:
     with rasterio.open(href) as src:
         raw = next(src.sample([(116.397, 39.909)]))[0]

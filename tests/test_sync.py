@@ -41,3 +41,42 @@ stale = dict(states["pm25-yearly-2022"], format=convert.FORMAT - 1)
 due, _ = sync.plan({"files": [same]}, {"pm25-yearly-2022": stale})
 assert [e["key"] for e in due] == [same["key"]]
 print("OK: sync plans new, changed and stale-format files, and drops vanished ones")
+
+# A year the last sync read but the new description no longer links (a
+# reformatted link) is refused, not dropped.
+assert sync.lost_years({"year_records": {"2000": {}, "2001": {}}},
+                       {"year_records": {2001: {}}}) == ["2000"]
+assert sync.lost_years({"year_records": {"2000": {}}}, {"year_records": {2000: {}}}) == []
+
+# The record-link scraper reads both spellings of the subscript.
+import fetch  # noqa: E402
+
+desc = ('<a href="../records/10795661"><strong>GlobalHighPM<sub>2.5</sub> (2022)</strong></a> '
+        '<a href="https://doi.org/10.5281/zenodo.21862241">GlobalHighPM₂.₅ (2016)</a>')
+assert fetch.year_records({"metadata": {"description": desc}}) == {2022: "10795661",
+                                                                     2016: "21862241"}
+try:
+    fetch.year_records({"metadata": {"description": "no links"}})
+except SystemExit:
+    pass
+else:
+    raise AssertionError("a description with no year links must stop the sync")
+
+# An unchanged file under a new record version moves its provenance only.
+import json  # noqa: E402
+import tempfile  # noqa: E402
+
+import ghap  # noqa: E402
+
+with tempfile.TemporaryDirectory() as tmp:
+    ghap.STATE = Path(tmp)
+    (Path(tmp) / "items").mkdir()
+    st = {"id": "pm25-yearly-2022", "format": convert.FORMAT,
+          "source": {"key": same["key"], "size": 1, "md5": "a", "record": "OLD", "doi": "d0",
+                     "url": "u0"}}
+    moved = dict(same, record="NEW", doi="d1", url="u1")
+    states = {"pm25-yearly-2022": st}
+    sync.refresh_sources({"files": [moved]}, states)
+    saved = json.loads((Path(tmp) / "items" / "pm25-yearly-2022.json").read_text())
+    assert saved["source"]["record"] == "NEW" and saved["source"]["url"] == "u1", saved
+print("OK: lost years refused, both link spellings read, provenance follows new versions")

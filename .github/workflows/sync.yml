@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Detect and fetch, but publish and commit nothing"
+        description: "Only detect and print what is due; download, publish and commit nothing"
         type: boolean
         default: false
 
@@ -90,21 +90,6 @@ jobs:
           role-session-name: ${{ github.event.repository.name }}-${{ github.run_id }}
           aws-region: us-west-2
 
-      # Saved before anything is published, so a failure after the publish
-      # still leaves the commit job (rerun from the run page) its files.
-      - name: Keep the rebuilt tracked files
-        if: steps.detect.outputs.changed == 'true' && !inputs.dry_run
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: tracked-metadata
-          path: |
-            state/
-            catalog/**/*.json
-            catalog/**/*.md
-            catalog/*/thumbnail.png
-            work/sync/summary.json
-          if-no-files-found: error
-
       # Only main publishes, and only a tree built from what main still is:
       # a dispatch from a branch, a rerun of an old run, or a merge to the
       # generator or the states during the run all stop here, before the
@@ -131,6 +116,36 @@ jobs:
       - name: Publish
         if: steps.detect.outputs.changed == 'true' && !inputs.dry_run
         run: python tools/publish.py --confirm
+
+      # The docs print each recipe's output (state/queries.json). Re-run the
+      # recipes against what was just published, rebuild the docs with the
+      # new output, and publish the metadata again.
+      - name: Re-record the documented outputs
+        if: steps.detect.outputs.changed == 'true' && !inputs.dry_run
+        env:
+          GHAP_DATA: ${{ github.workspace }}/work/data
+        run: |
+          set -euo pipefail
+          python tools/run_queries.py
+          python tools/build_catalog.py --link-data
+          python tools/publish.py --confirm
+
+      # Saved after the publishes, and also when one of them failed, so the
+      # commit job (rerun from the run page) always gets the files.
+      - name: Keep the rebuilt tracked files
+        if: always() && steps.detect.outputs.changed == 'true' && !inputs.dry_run
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tracked-metadata
+          path: |
+            state/
+            catalog/**/*.json
+            catalog/**/*.md
+            catalog/*/thumbnail.png
+            catalog/_assets/icon.png
+            work/sync/summary.json
+          if-no-files-found: error
+
 
   # Commits state/ and the tracked metadata the rebuild rewrote, on top of
   # the current main. No cloud credentials here. If it fails after a

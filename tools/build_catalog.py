@@ -133,7 +133,14 @@ def load_states() -> tuple[dict, list[dict], dict, dict]:
 
 
 def record_of(up: dict, st: dict) -> dict:
-    """The Zenodo record (main or per-year) an item's NetCDF comes from."""
+    """The Zenodo record (main or per-year) an item's NetCDF comes from: the
+    record id and DOI are the item state's own (tools/sync.py keeps them
+    current); title and timestamps come from upstream.json."""
+    r = _record_meta(up, st)
+    return {**r, "record": st["source"]["record"], "doi": st["source"]["doi"]}
+
+
+def _record_meta(up: dict, st: dict) -> dict:
     if st["product"] == "Y1K":
         return up["main"]
     r = up["year_records"][str(st["year"])]

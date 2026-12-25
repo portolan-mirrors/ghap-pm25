@@ -54,6 +54,30 @@ def plan(manifest: dict, states: dict[str, dict]) -> tuple[list[dict], list[str]
     return due, gone
 
 
+def lost_years(old: dict, manifest: dict) -> list[str]:
+    """Years the last sync read whose record the new manifest does not link."""
+    new = {str(y) for y in manifest["year_records"]}
+    return sorted(set(old.get("year_records", {})) - new)
+
+
+def refresh_sources(manifest: dict, states: dict[str, dict]) -> None:
+    """Point an unchanged file's state at the record version that now holds it.
+
+    A new record version keeps unchanged files under a new record id and URL;
+    the bytes (md5) are the same, so only the provenance moves, not the COGs.
+    """
+    for e in manifest["files"]:
+        iid = ghap.item_id(e["product"], e["year"], e["month"])
+        st = states.get(iid)
+        if st is None or st["source"]["md5"] != e["md5"] or st["source"]["key"] != e["key"]:
+            continue
+        new = {k: e[k] for k in ("key", "size", "md5", "record", "doi", "url")}
+        if st["source"] != new:
+            st["source"] = new
+            path = ghap.STATE / "items" / f"{iid}.json"
+            path.write_text(json.dumps(st, indent=1, ensure_ascii=False) + "\n")
+
+
 def without_volatile(manifest: dict) -> dict:
     return json.loads(json.dumps(manifest, sort_keys=True))
 
@@ -73,10 +97,15 @@ def main() -> int:
     ap.add_argument("--threads", type=int, default=os.cpu_count() or 2)
     args = ap.parse_args()
     manifest = fetch.build_manifest()
-    states = item_states()
-    due, gone = plan(manifest, states)
     up_path = ghap.STATE / "upstream.json"
     old = json.loads(up_path.read_text()) if up_path.exists() else {}
+    lost = lost_years(old, manifest)
+    if lost:
+        raise SystemExit(f"the main record no longer links years {lost} in a form "
+                         "fetch.year_records reads; refusing to treat them as deleted")
+    states = item_states()
+    refresh_sources(manifest, states)
+    due, gone = plan(manifest, states)
     meta_changed = without_volatile(old) != without_volatile(manifest)
     print(f"{len(due)} file(s) due, {len(gone)} item(s) gone upstream, "
           f"record metadata {'changed' if meta_changed else 'unchanged'}")
