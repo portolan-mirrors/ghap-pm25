@@ -175,7 +175,7 @@ def root_readme(collections: list, up: dict, queries: dict) -> str:
         "",
         "CC BY 4.0, as each Zenodo record states. Cite: Wei, J., Li, Z., Lyapustin, A., et al. "
         f"(2023) [First close insight into global daily gapless 1 km PM2.5 pollution, "
-        f"variability, and health impact]({PAPER}). Nature Communications 14, 8349.",
+        f"variability, and health impact]({PAPER}). Nature Communications 14, 8349, doi:10.1038/s41467-023-43862-3.",
         "",
         "## Provenance",
         "",
