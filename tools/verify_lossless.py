@@ -71,9 +71,13 @@ def main() -> int:
             if res is not None:
                 done[iid] = res
                 print(f"{iid}: {'equal' if res['equal'] else 'DIFFERENT'}", flush=True)
+    by_id = {s["id"]: s for s in states}
+    # Keep only results that describe a current item's current files.
+    done = {k: v for k, v in done.items() if k in by_id and current(v, by_id[k])}
     OUT.write_text(json.dumps(dict(sorted(done.items())), indent=1) + "\n")
     bad = [k for k, v in done.items() if not v["equal"]]
-    print(f"{len(done)} compared, {len(bad)} different")
+    print(f"{len(done)} of {len(states)} items compared, {len(bad)} different, "
+          f"{len(states) - len(done)} with no current result")
     return 1 if bad else 0
 
 
