@@ -28,47 +28,76 @@ Files between `ops-sync` markers are synced from [portolan-ops](https://github.c
 One canonical home per fact. If a value like a color, URL, or policy line exists in portolan-ops, link to it rather than copying it.
 <!-- ops-sync:end -->
 
-## This Repository
+# GlobalHighPM2.5 (GHAP): git-backed Portolan mirror
 
-A template for a git-backed Portolan catalog. Repositories created from it
-inherit everything here, so a mistake in this file propagates.
+The tools and tracked metadata of a Portolan catalog of Wei et al.'s
+GlobalHighPM2.5 (yearly and monthly 1 km PM2.5 over land), published to
+Source Cooperative at `s3://portolan-mirrors/ghap-pm25` and served at
+<https://data.source.coop/portolan-mirrors/ghap-pm25/catalog.json>.
+Tracking issue: [portolan-data#133](https://github.com/portolan-sdi/portolan-data/issues/133).
+Contact: nissim@radiant.earth.
 
-### The publish boundary
+### Be gentle with Zenodo
 
-`catalog/` is the published catalog. Everything in it is published, and
-nothing outside it ever is. Do not move a file into `catalog/` to make it
-publish, and do not add a path outside `publish_dir` to `tools/publish.py`.
-The boundary is the only thing standing between a scratch file and a public
-bucket, and it holds because it is structural rather than a list of
-exclusions.
+Every Zenodo request goes through `tools/fetch.py`: one at a time, at least
+1.1 s apart, with back-off on 429 and 5xx. Never add a second reader or a
+thread pool, and never route around a 429 or a block (for example by
+running the download from another machine or from CI because this one is
+blocked). Other mirrors read Zenodo from the same VM.
 
-### Data never enters git
+### Edit the generator, not its output
 
-Never commit a GeoParquet, COG, PMTiles, Zarr, or COPC file. If a gate needs
-bytes to check, generate them in CI. Git keeps every version of a binary
-forever and deleting it later reclaims nothing.
+`tools/build_catalog.py` writes every STAC object, README.md and AGENTS.md
+under `catalog/`, the styles and the `items.parquet` files, from `state/`.
+`tools/docs.py` holds the prose, `tools/recipes.py` the documented code,
+`tools/ghap.py` the grid, the WHO classes and the paths.
+`tools/make_overview.py` renders overviews and thumbnails, `tools/icon.py`
+the icon. Nothing under `catalog/` is hand-written; `tests/test_generated.py`
+fails when a rebuild would change a tracked file.
 
-### The conformance allow-list
+### State
 
-`ACCEPTED` in `tests/test_conformance.py` ships empty. Never add an entry
-without a matching row in `docs/conformance.md` giving the rule, where it
-fires, why it is accepted, and the issue tracking its removal.
+* `state/upstream.json`: the newest version of the main record and of each
+  per-year record, with every yearly and monthly file's size and md5, and
+  the daily files' count and bytes per year (`tools/fetch.py`).
+* `state/items/<item>.json`: per converted NetCDF, the COGs' sizes, sha256,
+  grids, statistics, class pixel counts and valid bbox (`tools/convert.py`).
+* `state/overviews/<collection>.json`: the collection overview's digests.
+* `state/queries.json`: the documented recipes' output against the
+  published catalog (`tools/run_queries.py`).
 
-### Published agent guides
+Never hand-edit them.
 
-Every claim in a `catalog/**/AGENTS.md` is either quoted from a source or
-measured from the data. An invented join key or column name produces a
-confident wrong answer that nothing downstream catches.
+### Rebuild from nothing
 
-### The links back to this repository
+```bash
+uv venv --system-site-packages .venv && uv pip install --python .venv/bin/python -r requirements.txt
+.venv/bin/python tools/fetch.py --out /scratch/work/ghap-pm25/src      # ~26 GB, a few hours
+cp /scratch/work/ghap-pm25/src/manifest.json state/upstream.json
+systemd-run --user --scope -p MemoryMax=40G .venv/bin/python tools/convert.py --workers 6 --threads 6
+.venv/bin/python tools/make_overview.py
+.venv/bin/python tools/build_catalog.py --link-data
+```
 
-`catalog/catalog.json` ships a `vcs` link and an `issues` link. Both hrefs are
-setup placeholders, so `tests/test_setup.py` catches a half-edited repository.
-The Portolan spec recommends these two links for a git-backed catalog. See
-[git-backed catalogs](https://github.com/portolan-sdi/portolan-spec/blob/main/specs/best-practices/git-backed-catalogs.md),
-which merged in August 2026.
+`GHAP_SRC` and `GHAP_DATA` override the download and COG directories
+(defaults under `/scratch/work/ghap-pm25/`).
 
-Keep both hrefs absolute. The repository sits outside the published catalog,
-so a relative href resolves against the public base URL. Each placeholder
-holds a `://`, because `tests/test_links.py` treats an href without one as a
-path and looks for it on disk.
+### Publishing
+
+Local: `env -u AWS_PROFILE .venv/bin/python tools/publish.py --via-proxy --confirm`
+(a `source-coop-proxy` AWS profile whose `credential_process` is
+`source-coop creds`; never export the creds into the shell). CI publishes
+with the org OIDC role (`publish.yml` on push to main, `sync.yml`). After a
+data change run `tools/run_queries.py`, rebuild, and publish again so the
+docs print the new outputs.
+
+### How this mirror stays current
+
+`.github/workflows/sync.yml` runs weekly. `tools/sync.py` compares the newest
+Zenodo versions with `state/` and converts only the due files; see its
+docstring. More than 30 due files at once is refused in CI: rebuild locally.
+
+### Validation
+
+`python3 tests/run_all.py` runs every gate. `rashid check catalog` (with data)
+must report no errors before a publish.

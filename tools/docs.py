@@ -1,0 +1,447 @@
+"""Prose for every README.md and AGENTS.md, generated from state/.
+
+Every number printed here is computed from the item states or from the
+recipe outputs in state/queries.json; nothing is typed by hand. Facts about
+the dataset quote the Zenodo record (21975240) or the paper.
+"""
+from __future__ import annotations
+
+import ghap
+import recipes
+
+ROOT_TITLE = "GlobalHighPM2.5 (GHAP): 1 km ground-level PM2.5 over global land"
+ZENODO_MAIN = "https://zenodo.org/records/21975240"
+PAPER = "https://doi.org/10.1038/s41467-023-43862-3"
+PRODUCT_PAGE = "https://weijing-rs.github.io/product.html"
+CODE_ZIP = "https://zenodo.org/records/21975240/files/nc2geotiff_codes.zip"
+BROWSER = "https://browser.portolan-sdi.org/#/external/"
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August",
+          "September", "October", "November", "December"]
+CADENCE = {"pm25-yearly": "annual", "pm25-monthly": "monthly"}
+
+
+def browser(rel_json: str) -> str:
+    return BROWSER + f"{ghap.PUBLIC_BASE}/{rel_json}".removeprefix("https://")
+
+
+def nav(rel_json: str) -> str:
+    return (f"[Open in data browser]({browser(rel_json)}) · [Source repository]({ghap.REPO}) · "
+            f"[Report a problem]({ghap.REPO}/issues) · [Hosting repository]({ghap.HUMAN_BASE})")
+
+
+def label(st: dict) -> str:
+    return str(st["year"]) if st["month"] is None else f"{MONTHS[st['month'] - 1]} {st['year']}"
+
+
+def span(states: list[dict]) -> str:
+    return f"{label(states[0])} to {label(states[-1])}"
+
+
+def years(states: list[dict]) -> str:
+    ys = sorted({s["year"] for s in states})
+    return f"{ys[0]}-{ys[-1]}" if len(ys) > 1 else str(ys[0])
+
+
+def ug(raw: float) -> str:
+    return f"{raw * ghap.SCALE:.1f}"
+
+
+def code(lang: str, text: str) -> str:
+    return f"```{lang}\n{text}\n```"
+
+
+def output(queries: dict, key: str) -> str:
+    q = queries.get(key)
+    if not q:
+        return "_Output not recorded yet: run tools/run_queries.py._"
+    return "Output:\n\n" + code("text", q["stdout"].rstrip())
+
+
+def class_table() -> str:
+    rows = ["| Class | PM2.5 (µg/m³) | Meaning | Colour |", "|---|---|---|---|"]
+    lo = 0
+    for hi, value, text, colour in ghap.CLASSES:
+        rng = f"over {lo:g}" if hi is None else f"{lo:g} to {hi:g}"
+        rows.append(f"| {value} | {rng} | {text.split(': ', 1)[1]} | `{colour}` |")
+        lo = hi
+    return "\n".join(rows)
+
+
+ACCURACY = (
+    "The Zenodo record reports cross-validation coefficients of determination (CV-R²) of 0.91, "
+    "0.97 and 0.98 and root-mean-square errors of 9.20, 4.15 and 2.77 µg/m³ for the daily, "
+    "monthly and annual estimates ([record 21975240](" + ZENODO_MAIN + ")).")
+
+LIMITS = [
+    "**Modelled, not measured.** Each pixel is a machine-learning estimate from ground "
+    "measurements, satellite products, reanalysis and model simulations "
+    f"([record]({ZENODO_MAIN})). The error figures above are global cross-validation "
+    "statistics; the upstream publishes no per-pixel uncertainty layer, so error in a "
+    "region with few monitors is not quantified here.",
+    "**Georeferencing.** The NetCDF `lat`/`lon` arrays are labelled \"center of grid cells\" "
+    "yet start at exactly 90 and -180 and drift in float32 to -90.028 and 179.792. This mirror "
+    f"places the grid as the publisher's own converter does ([nc2geotiff.py]({CODE_ZIP})): "
+    "upper-left corner (-180, 90), 0.01 degree cells. If the arrays were meant as centres, "
+    "every cell sits half a cell (0.005 degree, about 550 m) north-west of its true place.",
+    "**Units.** Values are stored as uint16 tenths of a µg/m³ (scale 0.1, offset 0, fill "
+    "65535), as upstream. GDAL and rasterio return the stored integers unless you apply the "
+    "scale.",
+    "**Times are UTC.** The record notes that \"the data are recorded in UTC time\".",
+    "**WHO classes are for display.** The class pictures use the WHO 2021 *annual-mean* "
+    f"guideline and interim targets ([WHO 2021]({ghap.WHO_URL})). WHO sets no monthly "
+    "guideline, so on the monthly maps the classes only make months comparable; they are "
+    "not a compliance test. The 50 and 75 µg/m³ breaks are this mirror's, not WHO levels.",
+    "**Pixel shares are not area shares.** `ghap:aqg_pixel_percent` counts 0.01 degree "
+    "pixels, which shrink towards the poles, so high latitudes weigh more than their area.",
+    "**Not for site compliance.** A 1 km modelled mean is not a regulatory monitor reading.",
+]
+
+
+def related(coll: str) -> str:
+    other = "pm25-monthly" if coll == "pm25-yearly" else "pm25-yearly"
+    return (f"[{other}](../{other}/README.md) holds the "
+            f"{'monthly' if other == 'pm25-monthly' else 'annual'} means on the same grid; a "
+            "pixel's row and column are the same in both, so they join by position.")
+
+
+# ---------------------------------------------------------------- root
+
+def root_description(states: list[dict]) -> str:
+    return (
+        "A Portolan mirror of GlobalHighPM2.5, the PM2.5 product of Wei et al.'s "
+        "GlobalHighAirPollutants (GHAP) series: gap-free ground-level fine particulate matter "
+        f"over all land at 0.01 degree (about 1 km), as yearly and monthly means for {years(states)}, "
+        "converted losslessly from the Zenodo NetCDF to COGs, each with a picture in the WHO "
+        "2021 guideline classes. CC BY 4.0. Read the [agent guide](AGENTS.md) before you "
+        "script reads.")
+
+
+def root_readme(collections: list, up: dict, queries: dict) -> str:
+    rows = ["| Collection | Items | Period | Docs |", "|---|---|---|---|"]
+    for coll, cj, cst in collections:
+        rows.append(f"| [{cj['title']}]({browser(f'{coll}/collection.json')}) | {len(cst)} | "
+                    f"{span(cst)} | [README]({coll}/README.md) · [AGENTS.md]({coll}/AGENTS.md) |")
+    daily_n = sum(r.get("daily_files", 0) for r in up["year_records"].values())
+    daily_gb = sum(r.get("daily_bytes", 0) for r in up["year_records"].values()) / 1e9
+    return "\n".join([
+        f"# {ROOT_TITLE}",
+        "",
+        nav("catalog.json"),
+        "",
+        "Fine particles (PM2.5) are the air pollutant most tied to premature death. "
+        "GlobalHighPM2.5 estimates their ground-level concentration everywhere on land, with "
+        "no gaps from clouds or missing monitors, by fusing ground measurements, satellite "
+        "remote sensing, atmospheric reanalysis and model simulations with machine learning "
+        f"([Zenodo record]({ZENODO_MAIN}); [Wei et al. 2023, Nature Communications]({PAPER})). "
+        "Jing Wei at Peking University leads the GHAP series, which also covers other "
+        f"pollutants ([product page]({PRODUCT_PAGE})); this catalog holds PM2.5 only, with "
+        "collection ids prefixed `pm25-` so other pollutants can sit beside them.",
+        "",
+        "## Collections",
+        "",
+        *rows,
+        "",
+        "Each item carries the lossless 1 km PM2.5 COG (`data`), a full-resolution picture in "
+        "WHO guideline classes (`who-class`) and a link to the upstream NetCDF (`source`). "
+        "Read the [agent guide](AGENTS.md) before scripting reads.",
+        "",
+        "## What is not mirrored",
+        "",
+        f"The daily grids: the per-year Zenodo records hold {daily_n} monthly zip archives of "
+        f"daily NetCDF, {daily_gb:.0f} GB compressed, which is past this mirror's size limit for "
+        "a copy without approval. They stay on Zenodo, linked from each year's record.",
+        "",
+        "## Accuracy",
+        "",
+        ACCURACY,
+        "",
+        "## Licence and citation",
+        "",
+        "CC BY 4.0, as each Zenodo record states. Cite: Wei, J., Li, Z., Lyapustin, A., et al. "
+        f"(2023) [First close insight into global daily gapless 1 km PM2.5 pollution, "
+        f"variability, and health impact]({PAPER}). Nature Communications 14, 8349.",
+        "",
+        "## Provenance",
+        "",
+        f"Converted from Zenodo record {up['main']['record']} (yearly files) and the per-year "
+        "records it links to (monthly files), each at its newest version, by the tools in the "
+        f"[source repository]({ghap.REPO}). A scheduled job checks Zenodo weekly and publishes "
+        "new or changed files.",
+    ])
+
+
+def root_agents(collections: list, up: dict, queries: dict) -> str:
+    return "\n".join([
+        f"# Agent guide: {ROOT_TITLE}",
+        "",
+        "Read the collection guides for recipes: "
+        + ", ".join(f"[{c}]({c}/AGENTS.md)" for c, _, _ in collections) + ".",
+        "",
+        "## Layout",
+        "",
+        "`<collection>/<group>/<item>/` holds `pm25.tif` and `who-class.tif`. Groups are "
+        "decades for the yearly collection (`2000s`) and calendar years for the monthly one "
+        "(`2022`). Item ids are `pm25-yearly-YYYY` and `pm25-monthly-YYYY-MM`. Each collection's "
+        "`items.parquet` lists every item with absolute hrefs: start there instead of walking "
+        "the JSON.",
+        "",
+        "## Reading values",
+        "",
+        "- `pm25.tif` is uint16 in EPSG:4326. Multiply by the band scale (0.1) for µg/m³; "
+        "65535 is no data (sea, Antarctica).",
+        "- Yearly and monthly grids are identical (36000 x 18000, 0.01 degree), so a pixel "
+        "index works across every item.",
+        "- `who-class.tif` is a Web Mercator picture with classes 1 to 8; do not sample it for "
+        "values.",
+        "- Read windows or points by HTTP range request; there is no need to download whole files.",
+        "",
+        "## Quick check",
+        "",
+        code("python", recipes.POINT_2022),
+        "",
+        output(queries, "point_2022"),
+        "",
+        "## Quirks",
+        "",
+        *[f"- {x}" for x in LIMITS[1:4]],
+        "",
+        "## Provenance",
+        "",
+        f"Zenodo record {up['main']['record']} and the per-year records it links to; the "
+        "conversion is lossless (pixel values equal the NetCDF's).",
+    ])
+
+
+# ---------------------------------------------------------------- collections
+
+def collection_description(coll: str, cst: list[dict]) -> str:
+    cad = CADENCE[coll]
+    return (
+        f"{cad.capitalize()} mean ground-level PM2.5 from GlobalHighPM2.5 (Wei et al., 2023) at "
+        f"0.01 degree (about 1 km) over all land except Antarctica, {span(cst)}: one item per "
+        f"{'year' if cad == 'annual' else 'month'}, each with the lossless uint16 COG (tenths of "
+        "a µg/m³) and a full-resolution picture in WHO 2021 guideline classes. Grouped by "
+        f"{'decade' if cad == 'annual' else 'year'}. Read the [agent guide](AGENTS.md) before "
+        "you script reads.")
+
+
+def stats_table(cst: list[dict], every: int = 1) -> str:
+    rows = ["| Period | Land pixel mean (µg/m³) | Max (µg/m³) | Pixels at or below 5 µg/m³ |",
+            "|---|---|---|---|"]
+    for s in cst[::every]:
+        st = s["data"]["stats_raw"]
+        share = s["class_pixels"]["1"] / s["valid_pixels"] * 100
+        rows.append(f"| {label(s)} | {ug(st['mean'])} | {ug(st['maximum'])} | {share:.1f}% |")
+    return "\n".join(rows)
+
+
+def collection_readme(coll: str, cst: list[dict], groups: dict, up: dict, queries: dict) -> str:
+    cad = CADENCE[coll]
+    unit = "year" if cad == "annual" else "month"
+    newest = cst[-1]
+    first = cst[0]
+    nst, fst = newest["data"]["stats_raw"], first["data"]["stats_raw"]
+    group_rows = ["| Group | Items | Period |", "|---|---|---|"]
+    for g, gst in sorted(groups.items()):
+        group_rows.append(f"| [{g}]({browser(f'{coll}/{g}/catalog.json')}) | {len(gst)} | "
+                          f"{span(gst)} |")
+    if cad == "annual":
+        trend = (f"The land pixel mean was {ug(fst['mean'])} µg/m³ in {label(first)} and "
+                 f"{ug(nst['mean'])} µg/m³ in {label(newest)}; the table below gives every year.")
+        table = stats_table(cst)
+    else:
+        trend = ("The table below gives the land pixel mean of each January and July, which "
+                 "shows the seasonal swing; every month's figures are in its item description.")
+        table = stats_table([s for s in cst if s["month"] in (1, 7)])
+    return "\n".join([
+        f"# {ghap.COLLECTIONS[coll]['title']}",
+        "",
+        nav(f"{coll}/collection.json"),
+        "",
+        f"How much fine particulate matter people breathe near the ground, as the {cad} mean of "
+        f"each {unit} from {span(cst)}, on a 0.01 degree grid (about 1.1 km at the equator) "
+        "covering all land except Antarctica. Jing Wei (Peking University) and co-authors "
+        "estimate it by machine learning from ground monitors, satellite aerosol products, "
+        f"reanalysis and model simulations, with no gaps ([Wei et al. 2023]({PAPER})). "
+        f"The collection holds {len(cst)} items, one per {unit}, in {len(groups)} "
+        f"{'decade' if cad == 'annual' else 'year'} groups. {trend}",
+        "",
+        "## Suggested uses",
+        "",
+        "- Population exposure and health-burden studies, as the paper itself does with this "
+        f"dataset ([Wei et al. 2023]({PAPER})).",
+        "- Comparing places and years against the WHO 2021 guideline levels.",
+        *(["- Seasonal patterns, such as winter peaks, that the annual mean hides."]
+          if cad == "monthly" else []),
+        "",
+        "Not suited to: regulatory compliance at a site, street-scale (sub-kilometre) "
+        "contrasts, or single pollution episodes (use the upstream daily grids).",
+        "",
+        "## Groups",
+        "",
+        *group_rows,
+        "",
+        "## Each item",
+        "",
+        "| Asset | What it is |",
+        "|---|---|",
+        "| `data` (`pm25.tif`) | One uint16 band, PM2.5 in tenths of a µg/m³ (scale 0.1), 65535 "
+        "= no data, EPSG:4326, 36000 x 18000 pixels. Lossless copy of the NetCDF grid. |",
+        "| `who-class` (`who-class.tif`) | The same grid in the eight classes below, paletted, "
+        "Web Mercator 611 m pixels, for maps at full resolution. |",
+        "| `source` | The upstream NetCDF on Zenodo, with its size and md5. |",
+        "",
+        "## WHO guideline classes",
+        "",
+        class_table(),
+        "",
+        "## Measured per period",
+        "",
+        "Pixel statistics over land, from the COGs' embedded statistics and the class counts "
+        "made at conversion (unweighted pixels, not area):",
+        "",
+        table,
+        "",
+        "## Quickstart",
+        "",
+        "See [AGENTS.md](AGENTS.md) for recipes that read the published COGs with rasterio and "
+        "the item index with DuckDB.",
+        "",
+        "## Accuracy",
+        "",
+        ACCURACY,
+        "",
+        "## Known limitations",
+        "",
+        *[f"- {x}" for x in LIMITS],
+        "",
+        "## Licence and provenance",
+        "",
+        f"CC BY 4.0 ([Zenodo record]({ZENODO_MAIN})). Converted from the files named in each "
+        f"item's `source` asset by `tools/convert.py` in the [source repository]({ghap.REPO}).",
+    ])
+
+
+def collection_agents(coll: str, cst: list[dict], groups: dict, up: dict, queries: dict) -> str:
+    cad = CADENCE[coll]
+    if cad == "annual":
+        recipes_md = [
+            "## Recipe: one year at a point",
+            "",
+            code("python", recipes.POINT_2022),
+            "",
+            output(queries, "point_2022"),
+            "",
+            "## Recipe: a time series from the item index",
+            "",
+            code("python", recipes.TIMESERIES),
+            "",
+            output(queries, "timeseries"),
+            "",
+            "## Recipe: the guideline share without reading rasters",
+            "",
+            "`ghap:aqg_pixel_percent` on each item is the percentage of land pixels at or below "
+            "5 µg/m³, counted at conversion.",
+            "",
+            code("python", recipes.WHO_SHARE),
+            "",
+            output(queries, "who_share"),
+        ]
+    else:
+        recipes_md = [
+            "## Recipe: twelve months at a point",
+            "",
+            code("python", recipes.MONTHLY),
+            "",
+            output(queries, "monthly"),
+            "",
+            "To list months from the index instead of building URLs, read "
+            f"`{ghap.PUBLIC_BASE}/{coll}/items.parquet` with DuckDB (`id` and "
+            "`assets.data.href` columns), as the yearly guide's time-series recipe does.",
+        ]
+    return "\n".join([
+        f"# Agent guide: {ghap.COLLECTIONS[coll]['title']}",
+        "",
+        "## Where things are",
+        "",
+        f"- Items: `{coll}/<group>/<item-id>/`, item ids `"
+        + ("pm25-yearly-YYYY" if cad == "annual" else "pm25-monthly-YYYY-MM")
+        + f"`, groups `{'2000s, 2010s, ...' if cad == 'annual' else 'YYYY'}`.",
+        f"- Index: `{ghap.PUBLIC_BASE}/{coll}/items.parquet` (stac-geoparquet; asset hrefs are "
+        "absolute).",
+        "- Values: the `data` asset, `pm25.tif`.",
+        "",
+        "## CRS and grid",
+        "",
+        "EPSG:4326, 0.01 degree cells, upper-left corner (-180, 90), 36000 x 18000. Distances "
+        "and areas need a projection: a cell is about 1.1 x 1.1 km at the equator and 0.55 x "
+        "1.1 km at 60 degrees. Every item shares the grid, so pixel (row, col) is the same place "
+        "in every period and in the "
+        + ("monthly" if cad == "annual" else "yearly") + " collection. The `who-class` picture "
+        "is EPSG:3857 and is not on this grid.",
+        "",
+        "## Quirks",
+        "",
+        "- Stored values are tenths of a µg/m³; apply `src.scales[0]` (0.1). 65535 is no data.",
+        "- rasterio's `sample` returns the nodata value (65535) for sea points, not a mask: "
+        "check it before scaling.",
+        *(["- The monthly NetCDF's global attribute `GranuleID` reads `..._D1K_...` (daily) "
+           "upstream; the file name and contents are monthly. The COG keeps the attribute as "
+           "found."] if cad == "monthly" else []),
+        f"- {LIMITS[1]}",
+        "",
+        *recipes_md,
+        "",
+        "## Related",
+        "",
+        related(coll),
+        "",
+        "## Provenance",
+        "",
+        "Each item's `source` asset names the NetCDF and its md5; `ghap:zenodo_record` names "
+        "the record version it came from.",
+    ])
+
+
+# ---------------------------------------------------------------- groups
+
+def group_title(coll: str, g: str, gst: list[dict]) -> str:
+    cad = CADENCE[coll]
+    return f"PM2.5 {cad} means, {years(gst)}"
+
+
+def group_description(coll: str, g: str, gst: list[dict]) -> str:
+    cad = CADENCE[coll]
+    return (f"The {len(gst)} {cad} PM2.5 items for {span(gst)}. See the collection's "
+            "[agent guide](../AGENTS.md).")
+
+
+def group_readme(coll: str, g: str, gst: list[dict], up: dict) -> str:
+    rows = ["| Item | Land pixel mean (µg/m³) | Pixels at or below 5 µg/m³ |", "|---|---|---|"]
+    for s in gst:
+        share = s["class_pixels"]["1"] / s["valid_pixels"] * 100
+        rel = f"{coll}/{g}/{s['id']}/{s['id']}.json"
+        rows.append(f"| [{s['id']}]({browser(rel)}) | {ug(s['data']['stats_raw']['mean'])} | "
+                    f"{share:.1f}% |")
+    return "\n".join([
+        f"# {group_title(coll, g, gst)}",
+        "",
+        nav(f"{coll}/{g}/catalog.json"),
+        "",
+        group_description(coll, g, gst).replace("../AGENTS.md", "AGENTS.md"),
+        "",
+        *rows,
+        "",
+        "Collection docs: [README](../README.md) · [AGENTS.md](../AGENTS.md). Licence CC BY 4.0.",
+    ])
+
+
+def group_agents(coll: str, g: str, gst: list[dict]) -> str:
+    return "\n".join([
+        f"# Agent guide: {group_title(coll, g, gst)}",
+        "",
+        "This catalog only groups items. The recipes, grid and quirks are in the collection's "
+        "[agent guide](../AGENTS.md); its `items.parquet` indexes these items with the others.",
+        "",
+        "Item ids here: " + ", ".join(f"`{s['id']}`" for s in gst) + ".",
+    ])

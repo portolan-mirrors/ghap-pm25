@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Follow new Zenodo versions of GlobalHighPM2.5, converting only what changed.
+
+1. Read the newest version of the main record and of every per-year record
+   it links to (about 25 API requests, one a second; tools/fetch.py).
+2. Compare their yearly and monthly NetCDF files (name and md5) with the item
+   states. A file with no state, or with a different md5, is due; a state
+   whose file left Zenodo is dropped.
+3. Download and convert each due file (tools/convert.py), rebuild a
+   collection's overview and thumbnail when its newest item changed, write
+   state/upstream.json and rebuild the tree (tools/build_catalog.py).
+
+Nothing is downloaded when nothing is due. A change of record metadata alone
+(a new record version with the same files) rebuilds the metadata only.
+
+    python tools/sync.py              # detect, fetch, convert, rebuild
+    python tools/sync.py --dry-run    # detect only; print what is due
+
+In GitHub Actions it writes `changed` and `due` to $GITHUB_OUTPUT. More than
+MAX_DUE files at once (a whole new upstream version) is refused: rebuild
+that locally, where there is the disk and the time.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import convert  # noqa: E402
+import fetch  # noqa: E402
+import ghap  # noqa: E402
+
+MAX_DUE = 30
+
+
+def item_states() -> dict[str, dict]:
+    return {p.stem: json.loads(p.read_text()) for p in (ghap.STATE / "items").glob("*.json")}
+
+
+def plan(manifest: dict, states: dict[str, dict]) -> tuple[list[dict], list[str]]:
+    due, seen = [], set()
+    for e in manifest["files"]:
+        iid = ghap.item_id(e["product"], e["year"], e["month"])
+        seen.add(iid)
+        st = states.get(iid)
+        if st is None or st["source"]["md5"] != e["md5"] or st["source"]["key"] != e["key"] \
+                or st.get("format") != convert.FORMAT:
+            due.append(e)
+    gone = sorted(set(states) - seen)
+    return due, gone
+
+
+def without_volatile(manifest: dict) -> dict:
+    return json.loads(json.dumps(manifest, sort_keys=True))
+
+
+def output(**kv) -> None:
+    path = os.environ.get("GITHUB_OUTPUT")
+    for k, v in kv.items():
+        print(f"{k}={v}")
+        if path:
+            with open(path, "a") as f:
+                f.write(f"{k}={v}\n")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--threads", type=int, default=os.cpu_count() or 2)
+    args = ap.parse_args()
+    manifest = fetch.build_manifest()
+    states = item_states()
+    due, gone = plan(manifest, states)
+    up_path = ghap.STATE / "upstream.json"
+    old = json.loads(up_path.read_text()) if up_path.exists() else {}
+    meta_changed = without_volatile(old) != without_volatile(manifest)
+    print(f"{len(due)} file(s) due, {len(gone)} item(s) gone upstream, "
+          f"record metadata {'changed' if meta_changed else 'unchanged'}")
+    for e in due:
+        print(f"  due  {e['key']} (record {e['record']})")
+    for g in gone:
+        print(f"  gone {g}")
+    if not (due or gone or meta_changed):
+        output(changed="false", due=0)
+        return 0
+    if args.dry_run:
+        output(changed="false", due=len(due))
+        return 0
+    if len(due) > MAX_DUE:
+        raise SystemExit(f"{len(due)} files are due, more than {MAX_DUE}: a new upstream "
+                         "version of everything. Rebuild locally (see AGENTS.md, Rebuild).")
+    for e in due:
+        sub = ghap.SRC / ("yearly" if e["product"] == "Y1K" else "monthly")
+        sub.mkdir(parents=True, exist_ok=True)
+        fetch.download(e, sub / e["key"])
+        print(convert.convert(e, args.threads, force=True), flush=True)
+        (sub / e["key"]).unlink()  # the runner's disk is small
+    for g in gone:
+        (ghap.STATE / "items" / f"{g}.json").unlink()
+    states = item_states()
+    due_ids = {ghap.item_id(e["product"], e["year"], e["month"]) for e in due}
+    for coll in ghap.COLLECTIONS:
+        cst = [s for s in states.values() if s["collection"] == coll]
+        if not cst:
+            continue
+        newest = max(cst, key=lambda s: (s["year"], s["month"] or 0))
+        ov = ghap.STATE / "overviews" / f"{coll}.json"
+        ov_item = json.loads(ov.read_text())["item"] if ov.exists() else None
+        if newest["id"] in due_ids or ov_item != newest["id"]:
+            if newest["id"] not in due_ids:
+                raise SystemExit(f"{coll}: the overview needs {newest['id']}'s picture, which "
+                                 "this run did not build; rebuild it locally")
+            subprocess.run([sys.executable, str(ghap.ROOT / "tools" / "make_overview.py"),
+                            "--collection", coll], check=True)
+    up_path.write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n")
+    subprocess.run([sys.executable, str(ghap.ROOT / "tools" / "build_catalog.py"),
+                    "--link-data"], check=True)
+    summary = ghap.ROOT / "work" / "sync" / "summary.json"
+    summary.parent.mkdir(parents=True, exist_ok=True)
+    summary.write_text(json.dumps({"due": [e["key"] for e in due], "gone": gone}, indent=1))
+    output(changed="true", due=len(due))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
