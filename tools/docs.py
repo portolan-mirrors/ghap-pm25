@@ -20,6 +20,18 @@ MONTHS = ["January", "February", "March", "April", "May", "June", "July", "Augus
 CADENCE = {"pm25-yearly": "annual", "pm25-monthly": "monthly"}
 
 
+def lossless(states: list[dict]) -> str:
+    """The measured lossless claim for these items, from state/lossless.json."""
+    import json
+    path = ghap.STATE / "lossless.json"
+    done = json.loads(path.read_text()) if path.exists() else {}
+    got = [done[s["id"]] for s in states
+           if s["id"] in done and done[s["id"]]["source_md5"] == s["source"]["md5"]]
+    equal = sum(1 for v in got if v["equal"])
+    return (f"`tools/verify_lossless.py` compared every pixel of {len(got)} of these "
+            f"{len(states)} data COGs with their NetCDF; {equal} are identical.")
+
+
 def browser(rel_json: str) -> str:
     return BROWSER + f"{ghap.PUBLIC_BASE}/{rel_json}".removeprefix("https://")
 
@@ -207,8 +219,8 @@ def root_agents(collections: list, up: dict, queries: dict) -> str:
         "",
         "## Provenance",
         "",
-        f"Zenodo record {up['main']['record']} and the per-year records it links to; the "
-        "conversion is lossless (pixel values equal the NetCDF's).",
+        f"Zenodo record {up['main']['record']} and the per-year records it links to. "
+        + lossless([s for c in collections for s in c[2]]),
     ])
 
 
@@ -318,7 +330,8 @@ def collection_readme(coll: str, cst: list[dict], groups: dict, up: dict, querie
         "## Licence and provenance",
         "",
         f"CC BY 4.0 ([Zenodo record]({ZENODO_MAIN})). Converted from the files named in each "
-        f"item's `source` asset by `tools/convert.py` in the [source repository]({ghap.REPO}).",
+        f"item's `source` asset by `tools/convert.py` in the [source repository]({ghap.REPO}). "
+        + lossless(cst),
     ])
 
 
