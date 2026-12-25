@@ -143,18 +143,21 @@ def download(e: dict, dest: Path) -> None:
         return
     tmp = dest.with_suffix(".part")
     delay = 30.0
-    for attempt in range(4):
+    attempts = 4
+    for attempt in range(1, attempts + 1):
         t0 = time.monotonic()
+        r = get(e["url"], stream=True)  # HTTP errors surface here, unretried
         try:
-            with get(e["url"], stream=True) as r, tmp.open("wb") as f:
+            with r, tmp.open("wb") as f:
                 for chunk in r.iter_content(1 << 20):
                     f.write(chunk)
         except requests.RequestException as exc:
             # A body cut off mid-stream: wait, then start the file again.
-            print(f"  {e['key']}: transfer broke ({exc!r}); retrying in {delay:.0f}s",
+            print(f"  {e['key']}: transfer broke ({exc!r}) on attempt {attempt}",
                   file=sys.stderr)
-            time.sleep(delay)
-            delay = min(delay * 2, 1800)
+            if attempt < attempts:
+                time.sleep(delay)
+                delay = min(delay * 2, 1800)
             continue
         got = md5sum(tmp)
         if got == e["md5"]:
@@ -163,7 +166,8 @@ def download(e: dict, dest: Path) -> None:
             print(f"  ok {e['key']} {e['size']/1e6:.1f} MB {mbps:.2f} MB/s", flush=True)
             return
         print(f"  md5 mismatch on {e['key']} ({got} != {e['md5']}); retrying", file=sys.stderr)
-    raise SystemExit(f"md5 never matched for {e['key']}")
+    raise SystemExit(f"{e['key']}: no attempt of {attempts} gave a complete file with the "
+                     "right md5 (see the messages above)")
 
 
 def main() -> None:

@@ -60,12 +60,14 @@ def lost_years(old: dict, manifest: dict) -> list[str]:
     return sorted(set(old.get("year_records", {})) - new)
 
 
-def refresh_sources(manifest: dict, states: dict[str, dict]) -> None:
-    """Point an unchanged file's state at the record version that now holds it.
+def refresh_sources(manifest: dict, states: dict[str, dict]) -> list[str]:
+    """Point an unchanged file's state at the record version that now holds it,
+    in memory; returns the ids that moved (write them with save_states).
 
     A new record version keeps unchanged files under a new record id and URL;
     the bytes (md5) are the same, so only the provenance moves, not the COGs.
     """
+    moved = []
     for e in manifest["files"]:
         iid = ghap.item_id(e["product"], e["year"], e["month"])
         st = states.get(iid)
@@ -74,8 +76,14 @@ def refresh_sources(manifest: dict, states: dict[str, dict]) -> None:
         new = {k: e[k] for k in ("key", "size", "md5", "record", "doi", "url")}
         if st["source"] != new:
             st["source"] = new
-            path = ghap.STATE / "items" / f"{iid}.json"
-            path.write_text(json.dumps(st, indent=1, ensure_ascii=False) + "\n")
+            moved.append(iid)
+    return moved
+
+
+def save_states(states: dict[str, dict], ids: list[str]) -> None:
+    for iid in ids:
+        path = ghap.STATE / "items" / f"{iid}.json"
+        path.write_text(json.dumps(states[iid], indent=1, ensure_ascii=False) + "\n")
 
 
 def without_volatile(manifest: dict) -> dict:
@@ -104,16 +112,17 @@ def main() -> int:
         raise SystemExit(f"the main record no longer links years {lost} in a form "
                          "fetch.year_records reads; refusing to treat them as deleted")
     states = item_states()
-    refresh_sources(manifest, states)
+    moved = refresh_sources(manifest, states)
     due, gone = plan(manifest, states)
     meta_changed = without_volatile(old) != without_volatile(manifest)
     print(f"{len(due)} file(s) due, {len(gone)} item(s) gone upstream, "
+          f"{len(moved)} moved to a new record version, "
           f"record metadata {'changed' if meta_changed else 'unchanged'}")
     for e in due:
         print(f"  due  {e['key']} (record {e['record']})")
     for g in gone:
         print(f"  gone {g}")
-    if not (due or gone or meta_changed):
+    if not (due or gone or moved or meta_changed):
         output(changed="false", due=0)
         return 0
     if args.dry_run:
@@ -122,6 +131,7 @@ def main() -> int:
     if len(due) > MAX_DUE:
         raise SystemExit(f"{len(due)} files are due, more than {MAX_DUE}: a new upstream "
                          "version of everything. Rebuild locally (see AGENTS.md, Rebuild).")
+    save_states(states, moved)
     for e in due:
         sub = ghap.SRC / ("yearly" if e["product"] == "Y1K" else "monthly")
         sub.mkdir(parents=True, exist_ok=True)

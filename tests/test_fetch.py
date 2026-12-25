@@ -50,4 +50,23 @@ with tempfile.TemporaryDirectory() as tmp:
     fetch.download(entry, dest)
     assert dest.read_bytes() == BODY
 assert len(calls) == 2, calls
-print("OK: a broken transfer is retried and verified")
+
+# An HTTP error (a 403 block, a 404) is not retried here: it surfaces at once.
+calls.clear()
+
+
+def blocked(url, stream=False, tries=8):
+    calls.append(url)
+    raise requests.HTTPError("403 Forbidden")
+
+
+fetch.get = blocked
+with tempfile.TemporaryDirectory() as tmp:
+    try:
+        fetch.download(entry, Path(tmp) / "x.nc")
+    except requests.HTTPError:
+        pass
+    else:
+        raise AssertionError("a 403 must surface")
+assert len(calls) == 1, calls
+print("OK: a broken transfer is retried and verified; an HTTP error is not retried")

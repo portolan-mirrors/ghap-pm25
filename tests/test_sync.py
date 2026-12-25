@@ -76,7 +76,9 @@ with tempfile.TemporaryDirectory() as tmp:
                      "url": "u0"}}
     moved = dict(same, record="NEW", doi="d1", url="u1")
     states = {"pm25-yearly-2022": st}
-    sync.refresh_sources({"files": [moved]}, states)
+    assert sync.refresh_sources({"files": [moved]}, states) == ["pm25-yearly-2022"]
+    assert not (Path(tmp) / "items" / "pm25-yearly-2022.json").exists(), "detection wrote"
+    sync.save_states(states, ["pm25-yearly-2022"])
     saved = json.loads((Path(tmp) / "items" / "pm25-yearly-2022.json").read_text())
     assert saved["source"]["record"] == "NEW" and saved["source"]["url"] == "u1", saved
 print("OK: lost years refused, both link spellings read, provenance follows new versions")

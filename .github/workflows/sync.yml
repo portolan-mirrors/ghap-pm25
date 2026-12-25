@@ -117,21 +117,8 @@ jobs:
         if: steps.detect.outputs.changed == 'true' && !inputs.dry_run
         run: python tools/publish.py --confirm
 
-      # The docs print each recipe's output (state/queries.json). Re-run the
-      # recipes against what was just published, rebuild the docs with the
-      # new output, and publish the metadata again.
-      - name: Re-record the documented outputs
-        if: steps.detect.outputs.changed == 'true' && !inputs.dry_run
-        env:
-          GHAP_DATA: ${{ github.workspace }}/work/data
-        run: |
-          set -euo pipefail
-          python tools/run_queries.py
-          python tools/build_catalog.py --link-data
-          python tools/publish.py --confirm
-
-      # Saved after the publishes, and also when one of them failed, so the
-      # commit job (rerun from the run page) always gets the files.
+      # Saved after the publish, and also when it failed part way, so a rerun
+      # of the commit job has the files of a sync that did publish.
       - name: Keep the rebuilt tracked files
         if: always() && steps.detect.outputs.changed == 'true' && !inputs.dry_run
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -142,7 +129,6 @@ jobs:
             catalog/**/*.json
             catalog/**/*.md
             catalog/*/thumbnail.png
-            catalog/_assets/icon.png
             work/sync/summary.json
           if-no-files-found: error
 
@@ -215,8 +201,66 @@ jobs:
 
   # After every real run that changed something: the published copies of the
   # tracked files equal main, and the documented queries run.
-  verify:
+  # The docs print each recipe's output (state/queries.json). After the
+  # commit, re-run the recipes against the publication; when an output moved
+  # (a new or re-versioned year), rebuild the docs, publish the metadata and
+  # commit. A failure here leaves the committed, published version intact.
+  rerecord:
     needs: [sync, commit]
+    if: needs.commit.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+
+      - name: Install tooling (system Python and GDAL)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gdal-bin python3-gdal python3-numpy python3-venv
+          python3 -m venv --system-site-packages .venv
+          .venv/bin/pip install --quiet -r requirements.txt
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+
+      - name: Re-run the documented recipes and rebuild
+        id: rerun
+        run: |
+          set -euo pipefail
+          python tools/run_queries.py
+          python tools/build_catalog.py
+          if [ -z "$(git status --porcelain -- state catalog)" ]; then
+            echo "moved=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "moved=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Assume the Source Cooperative write role
+        if: steps.rerun.outputs.moved == 'true'
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        with:
+          role-to-assume: arn:aws:iam::939788573396:role/source-coop-portolan-mirrors
+          role-session-name: ${{ github.event.repository.name }}-${{ github.run_id }}
+          aws-region: us-west-2
+
+      - name: Publish and commit the new outputs
+        if: steps.rerun.outputs.moved == 'true'
+        run: |
+          set -euo pipefail
+          python tools/publish.py --confirm
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A state catalog
+          git commit -m "chore(sync): re-record the documented outputs" \
+            -m "Recorded by .github/workflows/sync.yml after the sync published."
+          git push origin HEAD:main
+
+  verify:
+    needs: [sync, commit, rerecord]
     if: always() && !inputs.dry_run && needs.sync.outputs.changed == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -243,7 +287,7 @@ jobs:
   # One open issue per failure streak, closed by the next clean run; one
   # notice when a run published a new version. Dry runs report nothing.
   report:
-    needs: [sync, commit, verify]
+    needs: [sync, commit, rerecord, verify]
     if: always() && !inputs.dry_run
     runs-on: ubuntu-24.04
     permissions:
