@@ -12,7 +12,10 @@ name: sync
 #
 # A due NetCDF is downloaded, converted to its two COGs, the tree is rebuilt,
 # gated and published (data first, the root catalog last). A second job, with
-# no cloud credentials, commits state/ and the tracked metadata.
+# no cloud credentials, commits state/ and the tracked metadata. A third
+# re-runs the documented recipes against the publication and, when an output
+# moved, publishes the rebuilt docs and commits them (it holds both the write
+# role and contents: write). A fourth verifies the publication against main.
 
 on:
   schedule:
@@ -199,8 +202,6 @@ jobs:
           done
           exit 1
 
-  # After every real run that changed something: the published copies of the
-  # tracked files equal main, and the documented queries run.
   # The docs print each recipe's output (state/queries.json). After the
   # commit, re-run the recipes against the publication; when an output moved
   # (a new or re-versioned year), rebuild the docs, publish the metadata and
@@ -259,6 +260,8 @@ jobs:
             -m "Recorded by .github/workflows/sync.yml after the sync published."
           git push origin HEAD:main
 
+  # After every real run that changed something: the published copies of the
+  # tracked files equal main, and the documented queries run.
   verify:
     needs: [sync, commit, rerecord]
     if: always() && !inputs.dry_run && needs.sync.outputs.changed == 'true'
