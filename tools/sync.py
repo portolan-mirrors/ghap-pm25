@@ -33,8 +33,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import convert  # noqa: E402
 import fetch  # noqa: E402
 import ghap  # noqa: E402
+import verify_lossless  # noqa: E402
 
-MAX_DUE = 30
+MAX_DUE = 20  # about 8 min each on a 4-core runner
 
 
 def item_states() -> dict[str, dict]:
@@ -52,6 +53,18 @@ def plan(manifest: dict, states: dict[str, dict]) -> tuple[list[dict], list[str]
             due.append(e)
     gone = sorted(set(states) - seen)
     return due, gone
+
+
+def record_lossless(st: dict) -> None:
+    """Compare the new COG with its NetCDF and record it in state/lossless.json."""
+    iid, res = verify_lossless.compare(st)
+    if res is None:
+        raise SystemExit(f"{iid}: the NetCDF or the COG is missing; cannot verify")
+    if not res["equal"]:
+        raise SystemExit(f"{iid}: pm25.tif differs from its NetCDF")
+    done = json.loads(verify_lossless.OUT.read_text()) if verify_lossless.OUT.exists() else {}
+    done[iid] = res
+    verify_lossless.OUT.write_text(json.dumps(dict(sorted(done.items())), indent=1) + "\n")
 
 
 def lost_years(old: dict, manifest: dict) -> list[str]:
@@ -137,9 +150,15 @@ def main() -> int:
         sub.mkdir(parents=True, exist_ok=True)
         fetch.download(e, sub / e["key"])
         print(convert.convert(e, args.threads, force=True), flush=True)
+        iid = ghap.item_id(e["product"], e["year"], e["month"])
+        record_lossless(json.loads((ghap.STATE / "items" / f"{iid}.json").read_text()))
         (sub / e["key"]).unlink()  # the runner's disk is small
     for g in gone:
         (ghap.STATE / "items" / f"{g}.json").unlink()
+    if gone and verify_lossless.OUT.exists():
+        done = json.loads(verify_lossless.OUT.read_text())
+        verify_lossless.OUT.write_text(json.dumps(
+            {k: v for k, v in sorted(done.items()) if k not in gone}, indent=1) + "\n")
     states = item_states()
     due_ids = {ghap.item_id(e["product"], e["year"], e["month"]) for e in due}
     for coll in ghap.COLLECTIONS:

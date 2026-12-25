@@ -25,8 +25,9 @@ def lossless(states: list[dict]) -> str:
     import json
     path = ghap.STATE / "lossless.json"
     done = json.loads(path.read_text()) if path.exists() else {}
-    got = [done[s["id"]] for s in states
-           if s["id"] in done and done[s["id"]]["source_md5"] == s["source"]["md5"]]
+    got = [done[s["id"]] for s in states if s["id"] in done
+           and done[s["id"]]["source_md5"] == s["source"]["md5"]
+           and done[s["id"]].get("data_checksum") == s["data"]["checksum"]]
     equal = sum(1 for v in got if v["equal"])
     return (f"`tools/verify_lossless.py` compared every pixel of {len(got)} of these "
             f"{len(states)} data COGs with their NetCDF; {equal} are identical.")
@@ -123,7 +124,8 @@ def root_description(states: list[dict]) -> str:
         "A Portolan mirror of GlobalHighPM2.5, the PM2.5 product of Wei et al.'s "
         "GlobalHighAirPollutants (GHAP) series: gap-free ground-level fine particulate matter "
         f"over all land at 0.01 degree (about 1 km), as yearly and monthly means for {years(states)}, "
-        "converted losslessly from the Zenodo NetCDF to COGs, each with a picture in the WHO "
+        "converted from the Zenodo NetCDF to COGs that keep the stored values, each with a "
+        "picture in the WHO "
         "2021 guideline classes. CC BY 4.0. Read the [agent guide](AGENTS.md) before you "
         "script reads.")
 
@@ -153,7 +155,7 @@ def root_readme(collections: list, up: dict, queries: dict) -> str:
         "",
         *rows,
         "",
-        "Each item carries the lossless 1 km PM2.5 COG (`data`), a full-resolution picture in "
+        "Each item carries the 1 km PM2.5 COG (`data`), a full-resolution picture in "
         "WHO guideline classes (`who-class`) and a link to the upstream NetCDF (`source`). "
         "Read the [agent guide](AGENTS.md) before scripting reads.",
         "",
@@ -231,7 +233,7 @@ def collection_description(coll: str, cst: list[dict]) -> str:
     return (
         f"{cad.capitalize()} mean ground-level PM2.5 from GlobalHighPM2.5 (Wei et al., 2023) at "
         f"0.01 degree (about 1 km) over all land except Antarctica, {span(cst)}: one item per "
-        f"{'year' if cad == 'annual' else 'month'}, each with the lossless uint16 COG (tenths of "
+        f"{'year' if cad == 'annual' else 'month'}, each with the uint16 COG (tenths of "
         "a µg/m³) and a full-resolution picture in WHO 2021 guideline classes. Grouped by "
         f"{'decade' if cad == 'annual' else 'year'}. Read the [agent guide](AGENTS.md) before "
         "you script reads.")
@@ -298,7 +300,7 @@ def collection_readme(coll: str, cst: list[dict], groups: dict, up: dict, querie
         "| Asset | What it is |",
         "|---|---|",
         "| `data` (`pm25.tif`) | One uint16 band, PM2.5 in tenths of a µg/m³ (scale 0.1), 65535 "
-        "= no data, EPSG:4326, 36000 x 18000 pixels. Lossless copy of the NetCDF grid. |",
+        "= no data, EPSG:4326, 36000 x 18000 pixels, the NetCDF's stored values (see Licence and provenance for the pixel check). |",
         "| `who-class` (`who-class.tif`) | The same grid in the eight classes below, paletted, "
         "Web Mercator 611 m pixels, for maps at full resolution. |",
         "| `source` | The upstream NetCDF on Zenodo, with its size and md5. |",

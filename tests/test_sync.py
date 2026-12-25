@@ -82,3 +82,14 @@ with tempfile.TemporaryDirectory() as tmp:
     saved = json.loads((Path(tmp) / "items" / "pm25-yearly-2022.json").read_text())
     assert saved["source"]["record"] == "NEW" and saved["source"]["url"] == "u1", saved
 print("OK: lost years refused, both link spellings read, provenance follows new versions")
+
+# A lossless result counts only while both the source md5 and the COG
+# checksum match the item state.
+import verify_lossless  # noqa: E402
+
+st = {"source": {"md5": "m"}, "data": {"checksum": "c"}}
+assert verify_lossless.current({"source_md5": "m", "data_checksum": "c", "equal": True}, st)
+assert not verify_lossless.current({"source_md5": "m", "data_checksum": "old", "equal": True}, st)
+assert not verify_lossless.current({"source_md5": "m", "equal": True}, st)
+assert not verify_lossless.current(None, st)
+print("OK: lossless results are tied to the COG they checked")

@@ -3,7 +3,8 @@
 
 For each NetCDF (one month or one year):
 
-* ``pm25.tif``: the PM2.5 grid itself, losslessly. uint16 as stored upstream,
+* ``pm25.tif``: the PM2.5 grid itself, its stored values unchanged (checked by
+  tools/verify_lossless.py). uint16 as stored upstream,
   fill value 65535 as the nodata tag, scale 0.1 and offset 0 as band
   metadata, unit ug/m3. EPSG:4326 on the publisher's own georeferencing
   (upper-left corner -180, 90; 0.01 degree cells; see nc2geotiff.py in the

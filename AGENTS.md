@@ -98,7 +98,7 @@ docs print the new outputs.
 
 `.github/workflows/sync.yml` runs weekly. `tools/sync.py` compares the newest
 Zenodo versions with `state/` and converts only the due files; see its
-docstring. More than 30 due files at once is refused in CI: rebuild locally.
+docstring. More than 20 due files at once is refused in CI: rebuild locally.
 
 ### Validation
 

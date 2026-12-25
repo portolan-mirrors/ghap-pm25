@@ -243,7 +243,7 @@ def build_item(st: dict, up: dict, group_rel: str) -> dict:
             "href": f"./{ghap.DATA_NAME}", "type": COG, "roles": ["data"],
             "title": f"PM2.5 {cadence} mean, {label}, 1 km (COG)",
             "description": (
-                "The upstream grid, lossless: one uint16 band of PM2.5 in tenths of a µg/m³ "
+                "The upstream grid as stored: one uint16 band of PM2.5 in tenths of a µg/m³ "
                 f"(multiply by the 0.1 scale), fill value {ghap.NODATA} over sea and Antarctica "
                 "as the nodata tag, EPSG:4326, 0.01 degree cells from (-180, 90). DEFLATE with "
                 "predictor 2, 512 px tiles, AVERAGE overviews, embedded statistics (in stored "

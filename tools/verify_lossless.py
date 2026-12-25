@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Compare every pixel of each item's pm25.tif with the NetCDF it came from.
 
-Writes state/lossless.json: {item id: {"source_md5": ..., "equal": bool}}.
+Writes state/lossless.json: {item id: {"source_md5", "data_checksum", "equal"}}.
+A result counts only while both digests match the item state; before
+comparing, the local NetCDF's md5 and the COG's sha256 are checked against
+the state, so stale local files are reported and nothing is recorded.
 The docs print how many items were compared and how many were equal.
 
     python tools/verify_lossless.py            # every item whose NetCDF is in GHAP_SRC
@@ -20,6 +23,7 @@ from osgeo import gdal
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ghap  # noqa: E402
+from convert import md5_hex, sha256_multihash  # noqa: E402
 
 gdal.UseExceptions()
 OUT = ghap.STATE / "lossless.json"
@@ -31,6 +35,10 @@ def compare(st: dict) -> tuple[str, dict | None]:
     cog = ghap.DATA / ghap.item_rel(st["product"], st["year"], st["month"]) / ghap.DATA_NAME
     if not (nc.exists() and cog.exists()):
         return st["id"], None
+    if md5_hex(nc) != st["source"]["md5"] or sha256_multihash(cog) != st["data"]["checksum"]:
+        print(f"{st['id']}: local NetCDF or COG is not the one the state describes; skipped",
+              flush=True)
+        return st["id"], None
     a = gdal.Open(f'NETCDF:"{nc}":PM2.5')
     b = gdal.Open(str(cog))
     ab, bb = a.GetRasterBand(1), b.GetRasterBand(1)
@@ -41,7 +49,14 @@ def compare(st: dict) -> tuple[str, dict | None]:
                               bb.ReadAsArray(0, y, ghap.WIDTH, rows)):
             equal = False
             break
-    return st["id"], {"source_md5": st["source"]["md5"], "equal": equal}
+    return st["id"], {"source_md5": st["source"]["md5"],
+                      "data_checksum": st["data"]["checksum"], "equal": equal}
+
+
+def current(entry: dict | None, st: dict) -> bool:
+    """True when a recorded result describes this state's NetCDF and COG."""
+    return bool(entry) and entry["source_md5"] == st["source"]["md5"] \
+        and entry.get("data_checksum") == st["data"]["checksum"]
 
 
 def main() -> int:
@@ -50,7 +65,7 @@ def main() -> int:
     args = ap.parse_args()
     done = json.loads(OUT.read_text()) if OUT.exists() else {}
     states = [json.loads(p.read_text()) for p in sorted((ghap.STATE / "items").glob("*.json"))]
-    todo = [s for s in states if done.get(s["id"], {}).get("source_md5") != s["source"]["md5"]]
+    todo = [s for s in states if not current(done.get(s["id"]), s)]
     with ProcessPoolExecutor(args.workers) as pool:
         for iid, res in pool.map(compare, todo):
             if res is not None:
