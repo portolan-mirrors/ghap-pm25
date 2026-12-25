@@ -93,3 +93,19 @@ assert not verify_lossless.current({"source_md5": "m", "data_checksum": "old", "
 assert not verify_lossless.current({"source_md5": "m", "equal": True}, st)
 assert not verify_lossless.current(None, st)
 print("OK: lossless results are tied to the COG they checked")
+
+# A failed pixel check removes the new item state, so the file stays due.
+with tempfile.TemporaryDirectory() as tmp:
+    ghap.STATE = Path(tmp)
+    (Path(tmp) / "items").mkdir()
+    path = Path(tmp) / "items" / "pm25-yearly-2022.json"
+    path.write_text("{}")
+    verify_lossless.compare = lambda st: ("pm25-yearly-2022", {"equal": False})
+    try:
+        sync.record_lossless({"id": "pm25-yearly-2022"})
+    except SystemExit:
+        pass
+    else:
+        raise AssertionError("a pixel difference must stop the sync")
+    assert not path.exists(), "the unverified state must be removed"
+print("OK: a failed pixel check leaves the file due")

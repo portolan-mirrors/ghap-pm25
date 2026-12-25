@@ -58,10 +58,13 @@ def plan(manifest: dict, states: dict[str, dict]) -> tuple[list[dict], list[str]
 def record_lossless(st: dict) -> None:
     """Compare the new COG with its NetCDF and record it in state/lossless.json."""
     iid, res = verify_lossless.compare(st)
-    if res is None:
-        raise SystemExit(f"{iid}: the NetCDF or the COG is missing; cannot verify")
-    if not res["equal"]:
-        raise SystemExit(f"{iid}: pm25.tif differs from its NetCDF")
+    if res is None or not res["equal"]:
+        # Drop the new state, so the next run finds the file due again
+        # instead of building around an unverified COG.
+        (ghap.STATE / "items" / f"{iid}.json").unlink()
+        why = "the NetCDF or the COG is missing or stale" if res is None \
+            else "pm25.tif differs from its NetCDF"
+        raise SystemExit(f"{iid}: {why}; its item state was removed")
     done = json.loads(verify_lossless.OUT.read_text()) if verify_lossless.OUT.exists() else {}
     done[iid] = res
     verify_lossless.OUT.write_text(json.dumps(dict(sorted(done.items())), indent=1) + "\n")
