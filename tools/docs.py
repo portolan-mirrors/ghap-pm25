@@ -11,7 +11,9 @@ import recipes
 
 ROOT_TITLE = "GlobalHighPM2.5 (GHAP): 1 km ground-level PM2.5 over global land"
 ZENODO_MAIN = "https://zenodo.org/records/21975240"
-PAPER = "https://doi.org/10.1038/s41467-023-43862-3"
+# The open-access PubMed Central copy: doi.org and nature.com answer automated
+# link checks with 503. The DOI is 10.1038/s41467-023-43862-3.
+PAPER = "https://pmc.ncbi.nlm.nih.gov/articles/PMC10724144/"
 PRODUCT_PAGE = "https://weijing-rs.github.io/product.html"
 CODE_ZIP = "https://zenodo.org/records/21975240/files/nc2geotiff_codes.zip"
 BROWSER = "https://browser.portolan-sdi.org/#/external/"
@@ -285,7 +287,7 @@ def collection_readme(coll: str, cst: list[dict], groups: dict, up: dict, querie
         "- Population exposure and health-burden studies, as the paper itself does with this "
         f"dataset ([Wei et al. 2023]({PAPER})).",
         "- Comparing places and years against the WHO 2021 guideline levels.",
-        *(["- Seasonal patterns, such as winter peaks, that the annual mean hides."]
+        *(["- Seasonal patterns that the annual mean hides."]
           if cad == "monthly" else []),
         "",
         "Not suited to: regulatory compliance at a site, street-scale (sub-kilometre) "

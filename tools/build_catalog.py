@@ -51,6 +51,9 @@ LICENSE_LINK = {"rel": "license", "href": "https://creativecommons.org/licenses/
                 "title": "Creative Commons Attribution 4.0 International (CC BY 4.0)"}
 PAPER_DOI = "10.1038/s41467-023-43862-3"
 PAPER_URL = f"https://doi.org/{PAPER_DOI}"
+# doi.org and nature.com answer automated link checks with 503; the cite-as
+# links point at the open-access PubMed Central copy of the same article.
+PAPER_OPEN = "https://pmc.ncbi.nlm.nih.gov/articles/PMC10724144/"
 CITATION = ("Wei, J., Li, Z., Lyapustin, A., Wang, J., Dubovik, O., Schwartz, J., Sun, L., Li, C., "
             "Liu, S., and Zhu, T. (2023). First close insight into global daily gapless 1 km PM2.5 "
             "pollution, variability, and health impact. Nature Communications 14, 8349. "
@@ -293,8 +296,8 @@ def build_item(st: dict, up: dict, group_rel: str) -> dict:
         LICENSE_LINK,
         {"rel": "via", "href": zenodo_record_url(rec["record"]), "type": "text/html",
          "title": f"Zenodo record {rec['record']}: {rec.get('title') or 'GlobalHighPM2.5'}"},
-        {"rel": "cite-as", "href": PAPER_URL, "type": "text/html",
-         "title": "Wei et al. (2023), Nature Communications 14, 8349"},
+        {"rel": "cite-as", "href": PAPER_OPEN, "type": "text/html",
+         "title": f"Wei et al. (2023), Nature Communications 14, 8349, doi:{PAPER_DOI} (PubMed Central copy)"},
     ]
     return {
         "type": "Feature", "stac_version": "1.1.0",
@@ -483,7 +486,7 @@ def main() -> int:
         cjson = {
             "type": "Collection", "stac_version": "1.1.0",
             "stac_extensions": [PORTOLAN_EXT, EXT["item_assets"], EXT["file"], EXT["proj"],
-                                EXT["render"], EXT["class"], EXT["sci"]],
+                                EXT["class"], EXT["sci"]],
             "id": coll, "title": meta["title"],
             "description": docs.collection_description(coll, cst),
             "keywords": ["PM2.5", "fine particulate matter", "air pollution", "air quality",
@@ -520,8 +523,8 @@ def main() -> int:
                 LICENSE_LINK,
                 *[{"rel": "via", "href": zenodo_record_url(r), "type": "text/html",
                    "title": f"Zenodo record {r}"} for r in sorted({x["record"] for x in records})],
-                {"rel": "cite-as", "href": PAPER_URL, "type": "text/html",
-                 "title": "Wei et al. (2023), Nature Communications 14, 8349"},
+                {"rel": "cite-as", "href": PAPER_OPEN, "type": "text/html",
+                 "title": f"Wei et al. (2023), Nature Communications 14, 8349, doi:{PAPER_DOI} (PubMed Central copy)"},
                 {"rel": "related", "href": PRODUCT_PAGE, "type": "text/html",
                  "title": "The GHAP products page (all pollutants)"},
                 *nav_links(f"{coll}/collection.json"),
@@ -583,8 +586,8 @@ def main() -> int:
             {"rel": "via", "href": zenodo_record_url(up["main"]["record"]), "type": "text/html",
              "title": f"Zenodo record {up['main']['record']}: GlobalHighPM2.5 (yearly files and "
                       "links to each year's record)"},
-            {"rel": "cite-as", "href": PAPER_URL, "type": "text/html",
-             "title": "Wei et al. (2023), Nature Communications 14, 8349"},
+            {"rel": "cite-as", "href": PAPER_OPEN, "type": "text/html",
+             "title": f"Wei et al. (2023), Nature Communications 14, 8349, doi:{PAPER_DOI} (PubMed Central copy)"},
             {"rel": "related", "href": PRODUCT_PAGE, "type": "text/html",
              "title": "The GHAP products page (all pollutants)"},
             *[{"rel": "child", "href": f"./{c}/collection.json", "type": "application/json",
