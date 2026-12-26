@@ -499,7 +499,10 @@ def main() -> int:
         newest = cst[-1]
         oldest = cst[0]
         styles = {}
-        for key, s, role in (("newest", newest, ["style", "default"]),
+        who_default = ghap.DEFAULT_VIEW[coll] == "who-class" or not derived(
+            coll, {s["id"]: s for s in cst})
+        for key, s, role in (("newest", newest, ["style", "default"] if who_default
+                              else ["style"]),
                              ("oldest", oldest, ["style"])):
             label = period(s)[2]
             sname = f"who-class-{s['id'].split('-', 2)[2]}"
@@ -524,7 +527,8 @@ def main() -> int:
             p = cdir / "styles" / f"{sname}.json"
             styles[f"style-{sname}"] = {
                 "href": f"./styles/{sname}.json", "type": "application/vnd.mapbox.style+json",
-                "roles": ["style"], "title": st_json["name"],
+                "roles": ["style"] if who_default else ["style", "default"],
+                "title": st_json["name"],
                 "description": st_json["metadata"]["portolan:description"],
                 "file:size": p.stat().st_size,
                 "file:checksum": "1220" + hashlib.sha256(p.read_bytes()).hexdigest(),
@@ -638,10 +642,14 @@ def main() -> int:
                 **derived_assets,
                 "thumbnail": {"href": "./thumbnail.png", "type": "image/png",
                               "roles": ["thumbnail"],
-                              "title": f"PM2.5 in WHO guideline classes, {ov_label}",
-                              "description": "The overview over Esri World Light Gray, 1024 x "
-                                             "683 px, about 60 S to 84 N, made by "
-                                             "tools/make_overview.py.",
+                              "title": (f"PM2.5 in WHO guideline classes, {ov_label}"
+                                        if who_default else
+                                        f"{dv['title']}, {dv['note']}"),
+                              "description": (("The overview" if who_default else
+                                               f"The {dv['name']} picture")
+                                              + " over Esri World Light Gray, 1024 x 683 px, "
+                                              "about 60 S to 84 N, made by "
+                                              "tools/make_overview.py."),
                               **facts(thumb)},
                 **styles,
             },

@@ -164,6 +164,24 @@ def main() -> int:
         verify_lossless.OUT.write_text(json.dumps(
             {k: v for k, v in sorted(done.items()) if k not in gone}, indent=1) + "\n")
     states = item_states()
+    rebuilt: set[str] = set()
+    for coll in ghap.COLLECTIONS:
+        if make_change.due(coll, states):
+            # make_change.py needs every input COG locally. When one is missing,
+            # a picture whose recorded inputs changed drops out of the catalog;
+            # one only superseded by a new year stays, showing its old years.
+            # Either way it waits for a local run of tools/make_change.py.
+            cmd = [sys.executable, str(ghap.ROOT / "tools" / "make_change.py"),
+                   "--collection", coll]
+            if subprocess.run(cmd).returncode == 0:
+                rebuilt.add(coll)
+            else:
+                old = make_change.current(coll, states)
+                what = (f"still shows {old['note']}" if old
+                        else "dropped from the catalog")
+                print(f"{coll}: derived picture not rebuilt (an input COG is not local); "
+                      f"it {what}; run tools/make_change.py locally", flush=True)
+    states = item_states()
     due_ids = {ghap.item_id(e["product"], e["year"], e["month"]) for e in due}
     for coll in ghap.COLLECTIONS:
         cst = [s for s in states.values() if s["collection"] == coll]
@@ -176,8 +194,15 @@ def main() -> int:
             if newest["id"] not in due_ids:
                 raise SystemExit(f"{coll}: the overview needs {newest['id']}'s picture, which "
                                  "this run did not build; rebuild it locally")
+            # A collection whose thumbnail shows a derived picture redraws it
+            # below, only when that picture was rebuilt (it is not local otherwise).
+            extra = [] if ghap.DEFAULT_VIEW[coll] == "who-class" else ["--no-thumbnail"]
             subprocess.run([sys.executable, str(ghap.ROOT / "tools" / "make_overview.py"),
-                            "--collection", coll], check=True)
+                            "--collection", coll, *extra], check=True)
+    for coll in sorted(rebuilt):
+        if ghap.DEFAULT_VIEW[coll] != "who-class":
+            subprocess.run([sys.executable, str(ghap.ROOT / "tools" / "make_overview.py"),
+                            "--collection", coll, "--thumbnail-only"], check=True)
     yearly = sorted(s["id"] for s in states.values() if s["collection"] == "pm25-yearly")
     if yearly and {yearly[0], yearly[-1]} & due_ids:
         # The regional figures need both end years' COGs; when only one is
@@ -188,21 +213,6 @@ def main() -> int:
         if subprocess.run([sys.executable, str(ghap.ROOT / "tools" / "regional.py")]).returncode:
             print("regional figures not re-measured (an end year's COG is not local or "
                   "stale); run tools/regional.py locally", flush=True)
-    states = item_states()
-    for coll in ghap.COLLECTIONS:
-        if make_change.due(coll, states):
-            # make_change.py needs every input COG locally. When one is missing,
-            # a picture whose recorded inputs changed drops out of the catalog;
-            # one only superseded by a new year stays, showing its old years.
-            # Either way it waits for a local run of tools/make_change.py.
-            cmd = [sys.executable, str(ghap.ROOT / "tools" / "make_change.py"),
-                   "--collection", coll]
-            if subprocess.run(cmd).returncode:
-                old = make_change.current(coll, states)
-                what = (f"still shows {old['note']}" if old
-                        else "dropped from the catalog")
-                print(f"{coll}: derived picture not rebuilt (an input COG is not local); "
-                      f"it {what}; run tools/make_change.py locally", flush=True)
     up_path.write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n")
     subprocess.run([sys.executable, str(ghap.ROOT / "tools" / "build_catalog.py"),
                     "--link-data"], check=True)

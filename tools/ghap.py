@@ -109,4 +109,7 @@ def item_rel(product: str, year: int, month: int | None) -> Path:
 
 
 DATA_NAME = "pm25.tif"
+# The view a collection's default style and thumbnail show: the WHO-class
+# overview, or the derived picture tools/make_change.py writes.
+DEFAULT_VIEW = {"pm25-yearly": "who-class", "pm25-monthly": "seasonal-range"}
 VISUAL_NAME = "who-class.tif"

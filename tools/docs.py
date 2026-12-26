@@ -94,7 +94,9 @@ LIMITS = [
     "statistics; the upstream publishes no per-pixel uncertainty layer, so error in a "
     "region with few monitors is not quantified here.",
     "**Georeferencing.** The NetCDF `lat`/`lon` arrays are labelled \"center of grid cells\" "
-    "yet start at exactly 90 and -180 and drift in float32 to -90.028 and 179.792. This mirror "
+    "yet start at exactly 90 and -180 and, in the version-2 files this mirror converted "
+    "(record 21975240 and its per-year records), drift in float32 to -90.028 and 179.792. "
+    "This mirror "
     f"places the grid as the publisher's own converter does ([nc2geotiff.py]({CODE_ZIP})): "
     "upper-left corner (-180, 90), 0.01 degree cells. If the arrays were meant as centres "
     "of a regular 0.01 degree grid, this places every cell half a cell (0.005 degree, about "
@@ -114,7 +116,14 @@ LIMITS = [
 ]
 
 GRID_POINTER = (
-    "**Grid placement and units.** Cells are placed by their upper-left corner as the publisher's converter does, which may differ by half a cell from the NetCDF's \"center\" label; values are uint16 tenths of a µg/m³. Details in the [root agent guide](../AGENTS.md#quirks).")
+    "**Grid placement and units.** Cells are placed by their upper-left corner as the publisher's converter does, which may differ by half a cell from the NetCDF's \"center\" label. Details in the [root agent guide](../AGENTS.md#quirks).")
+
+
+def quickstart(coll: str, queries: dict) -> list[str]:
+    """One recipe and its recorded output, for the collection README."""
+    if coll == "pm25-yearly":
+        return [code("python", recipes.POINT_2022), "", output(queries, "point_2022"), ""]
+    return [code("python", recipes.MONTHLY), "", output(queries, "monthly"), ""]
 
 
 def background_shift() -> str:
@@ -184,8 +193,7 @@ def root_readme(collections: list, up: dict, queries: dict) -> str:
         "",
         nav("catalog.json"),
         "",
-        "Fine particles (PM2.5) are the air pollutant most tied to premature death. "
-        "GlobalHighPM2.5 estimates their ground-level concentration everywhere on land except "
+        "GlobalHighPM2.5 estimates fine particulate matter (PM2.5) at ground level everywhere on land except "
         "Antarctica, with "
         "no gaps from clouds or missing monitors, by fusing ground measurements, satellite "
         "remote sensing, atmospheric reanalysis and model simulations with machine learning "
@@ -432,8 +440,8 @@ def collection_readme(coll: str, cst: list[dict], groups: dict, up: dict, querie
         "",
         "## Quickstart",
         "",
-        "See [AGENTS.md](AGENTS.md) for recipes that read the published COGs with rasterio and "
-        "the item index with DuckDB.",
+        *quickstart(coll, queries),
+        "More recipes, with the item index in DuckDB, are in [AGENTS.md](AGENTS.md).",
         "",
         "## Accuracy",
         "",

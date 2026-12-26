@@ -4,13 +4,15 @@
 The overview is the newest item's WHO-class picture (who-class.tif) on the
 zoom-6 Web Mercator grid (2.4 km), MODE resampling, paletted, written to
 <GHAP_DATA>/<collection>/overview.tif with its facts in
-state/overviews/<collection>.json. The thumbnail is that overview over the
+state/overviews/<collection>.json. The thumbnail is that overview (or the derived picture that
+ghap.DEFAULT_VIEW names, from tools/make_change.py) over the
 Esri World Light Gray canvas, 1024 x 683 px, the land between about 60 S and
 84 N; it fails (keeping the old thumbnail) when less than MIN_COVER of the
 frame is coloured.
 
     python tools/make_overview.py                     # every collection
     python tools/make_overview.py --collection pm25-yearly
+    python tools/make_overview.py --collection pm25-monthly --thumbnail-only
 """
 from __future__ import annotations
 
@@ -104,13 +106,19 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--collection", action="append", default=[])
     ap.add_argument("--no-thumbnail", action="store_true")
+    ap.add_argument("--thumbnail-only", action="store_true",
+                    help="redraw the thumbnail from the existing overview or derived picture")
     args = ap.parse_args()
     for coll in ghap.COLLECTIONS:
         if args.collection and coll not in args.collection:
             continue
-        ov = build_overview(coll)
+        ov = ghap.DATA / coll / "overview.tif" if args.thumbnail_only else build_overview(coll)
         if not args.no_thumbnail:
-            thumbnail(coll, ov)
+            view = ghap.DEFAULT_VIEW[coll]
+            pic = ov if view == "who-class" else ghap.DATA / coll / f"{view}.tif"
+            if not pic.exists():
+                raise SystemExit(f"{coll}: {pic} is missing; run tools/make_change.py first")
+            thumbnail(coll, pic)
     return 0
 
 
