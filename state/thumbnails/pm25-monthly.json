@@ -1,0 +1,6 @@
+{
+ "view": "seasonal-range",
+ "source_checksum": "122092bbd018f5bb6393be02d5ccc8c7cfb2d6156597aa59af5d6cdab27f9256513e",
+ "title": "Seasonal range of monthly mean PM2.5, highest minus lowest monthly mean in 2022",
+ "description": "The seasonal-range picture over Esri World Light Gray, 1024 x 683 px, about 60 S to 84 N, made by tools/make_overview.py."
+}

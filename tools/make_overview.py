@@ -103,6 +103,10 @@ def thumbnail_label(collection: str, view: str) -> dict:
 
 
 def thumbnail(collection: str, overview: Path, view: str = "who-class") -> None:
+    # Check the source before drawing: a mismatch leaves the PNG and its record as they were.
+    label = thumbnail_label(collection, view)
+    if sha256_multihash(overview) != label["source_checksum"]:
+        raise SystemExit(f"{collection}: {overview} is not the picture its state describes")
     half_h = ghap.HALF * H / W
     b = [-ghap.HALF, CENTRE_Y - half_h, ghap.HALF, CENTRE_Y + half_h]
     with tempfile.TemporaryDirectory() as tmp:
@@ -121,9 +125,6 @@ def thumbnail(collection: str, overview: Path, view: str = "who-class") -> None:
     # Record what the picture shows, so its label follows the picture.
     rec = ghap.STATE / "thumbnails" / f"{collection}.json"
     rec.parent.mkdir(parents=True, exist_ok=True)
-    label = thumbnail_label(collection, view)
-    if sha256_multihash(overview) != label["source_checksum"]:
-        raise SystemExit(f"{collection}: {overview} is not the picture its state describes")
     rec.write_text(json.dumps(label, indent=1, ensure_ascii=False) + "\n")
     print(f"{out.relative_to(ghap.ROOT)}: {cover:.0%} coloured")
 
