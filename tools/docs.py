@@ -112,6 +112,26 @@ LIMITS = [
 ]
 
 
+def background_shift() -> str:
+    """The measured fall of clean-air pixels between the first and last annual means."""
+    import json
+    paths = sorted((ghap.STATE / "items").glob("pm25-yearly-*.json"))
+    if len(paths) < 2:
+        return ""
+    first, last = (json.loads(p.read_text()) for p in (paths[0], paths[-1]))
+
+    def share(st):
+        return 100 * st["class_pixels"].get("1", 0) / st["valid_pixels"]
+    return (
+        "**Early years read higher in remote regions.** Land pixels at or below 5 µg/m³ go "
+        f"from {share(first):.1f}% in {first['year']} to {share(last):.1f}% in {last['year']} "
+        "(annual means). Most of the change is in sparsely monitored land north of 50° N: "
+        "on a 0.1 degree subsample of the 2000 and 2022 COGs (Zenodo record version 2), "
+        "0.5% of the land pixels there are at or below 5 µg/m³ in 2000 and 70.5% in 2022. "
+        "Part of that trend may come from the model and its inputs rather than the air, so "
+        "treat long-term trends in remote regions with care.")
+
+
 def related(coll: str) -> str:
     other = "pm25-monthly" if coll == "pm25-yearly" else "pm25-yearly"
     return (f"[{other}](../{other}/README.md) holds the "
@@ -329,7 +349,7 @@ def collection_readme(coll: str, cst: list[dict], groups: dict, up: dict, querie
         "",
         "## Known limitations",
         "",
-        *[f"- {x}" for x in LIMITS],
+        *[f"- {x}" for x in LIMITS + ([background_shift()] if background_shift() else [])],
         "",
         "## Licence and provenance",
         "",
