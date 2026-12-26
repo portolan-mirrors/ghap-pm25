@@ -227,7 +227,9 @@ def root_readme(collections: list, up: dict, queries: dict) -> str:
         "",
         "## Accuracy",
         "",
-        ACCURACY,
+        "The upstream cross-validation figures, and the limitations that go with them, are in "
+        "each collection's README: [yearly](pm25-yearly/README.md#accuracy) and "
+        "[monthly](pm25-monthly/README.md#accuracy).",
         "",
         "## Licence and citation",
         "",
