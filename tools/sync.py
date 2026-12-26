@@ -191,13 +191,18 @@ def main() -> int:
     states = item_states()
     for coll in ghap.COLLECTIONS:
         if make_change.due(coll, states):
-            # make_change.py needs every input COG locally; when one is missing
-            # the stale picture drops out of the catalog until a local rebuild.
+            # make_change.py needs every input COG locally. When one is missing,
+            # a picture whose recorded inputs changed drops out of the catalog;
+            # one only superseded by a new year stays, showing its old years.
+            # Either way it waits for a local run of tools/make_change.py.
             cmd = [sys.executable, str(ghap.ROOT / "tools" / "make_change.py"),
                    "--collection", coll]
             if subprocess.run(cmd).returncode:
+                old = make_change.current(coll, states)
+                what = (f"still shows {old['note']}" if old
+                        else "dropped from the catalog")
                 print(f"{coll}: derived picture not rebuilt (an input COG is not local); "
-                      "run tools/make_change.py locally", flush=True)
+                      f"it {what}; run tools/make_change.py locally", flush=True)
     up_path.write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n")
     subprocess.run([sys.executable, str(ghap.ROOT / "tools" / "build_catalog.py"),
                     "--link-data"], check=True)
