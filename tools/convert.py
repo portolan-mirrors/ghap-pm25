@@ -10,8 +10,9 @@ For each NetCDF (one month or one year):
   (upper-left corner -180, 90; 0.01 degree cells; see nc2geotiff.py in the
   Zenodo record). DEFLATE with the horizontal predictor, 512 px tiles,
   AVERAGE overviews, embedded statistics.
-* ``who-class.tif``: the same grid classed by the WHO 2021 annual-mean
-  guideline levels (tools/ghap.py CLASSES), uint8 with an embedded palette,
+* ``who-class.tif``: the same grid in concentration bands whose edges are the
+  WHO 2021 annual-mean reference levels (tools/ghap.py CLASSES), uint8 with an
+  embedded palette,
   warped by nearest neighbour onto the zoom-8 Web Mercator grid (611 m),
   MODE overviews. A picture for maps; analysis reads pm25.tif.
 

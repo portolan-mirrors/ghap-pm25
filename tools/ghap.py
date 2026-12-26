@@ -38,19 +38,24 @@ BOUNDS = (-180.0, -90.0, 180.0, 90.0)
 # Two breaks above IT-1 (50 and 75) are this mirror's, to separate the most
 # polluted land; they are not WHO annual levels.
 # (upper bound in ug/m3 or None, class value, label, colour)
+# Concentration bands. The upper edges up to 35 are the WHO 2021 annual-mean
+# reference levels (AQG and interim targets), named as reference values only:
+# a band says how high the concentration is, not that a period meets a
+# guideline (WHO sets annual and 24-hour levels, no monthly one). 50 and 75
+# are this mirror's breaks.
 CLASSES = [
-    (5.0, 1, "0 to 5 µg/m³: meets the WHO air quality guideline (AQG 5)", "#1a9641"),
-    (10.0, 2, "5 to 10 µg/m³: meets WHO interim target 4 (IT-4 10)", "#a6d96a"),
-    (15.0, 3, "10 to 15 µg/m³: meets WHO interim target 3 (IT-3 15)", "#ffffbf"),
-    (25.0, 4, "15 to 25 µg/m³: meets WHO interim target 2 (IT-2 25)", "#fdae61"),
-    (35.0, 5, "25 to 35 µg/m³: meets WHO interim target 1 (IT-1 35)", "#f46d43"),
-    (50.0, 6, "35 to 50 µg/m³: above WHO interim target 1", "#d73027"),
-    (75.0, 7, "50 to 75 µg/m³: above WHO interim target 1", "#a50026"),
-    (None, 8, "over 75 µg/m³: above WHO interim target 1", "#54002a"),
+    (5.0, 1, "0 to 5 µg/m³: upper edge 5, the WHO 2021 annual AQG level, a reference value only", "#1a9641"),
+    (10.0, 2, "5 to 10 µg/m³: upper edge 10, the WHO annual interim target 4 level, a reference value only", "#a6d96a"),
+    (15.0, 3, "10 to 15 µg/m³: upper edge 15, the WHO annual interim target 3 level, a reference value only", "#ffffbf"),
+    (25.0, 4, "15 to 25 µg/m³: upper edge 25, the WHO annual interim target 2 level, a reference value only", "#fdae61"),
+    (35.0, 5, "25 to 35 µg/m³: upper edge 35, the WHO annual interim target 1 level, a reference value only", "#f46d43"),
+    (50.0, 6, "35 to 50 µg/m³: this mirror's band, no WHO level", "#d73027"),
+    (75.0, 7, "50 to 75 µg/m³: this mirror's band, no WHO level", "#a50026"),
+    (None, 8, "over 75 µg/m³: this mirror's band, no WHO level", "#54002a"),
 ]
 CLASS_NODATA = 0
-CLASS_NAMES = {1: "aqg", 2: "it4", 3: "it3", 4: "it2", 5: "it1",
-               6: "above-it1-35-50", 7: "above-it1-50-75", 8: "above-it1-75"}
+CLASS_NAMES = {1: "pm25-0-5", 2: "pm25-5-10", 3: "pm25-10-15", 4: "pm25-15-25",
+               5: "pm25-25-35", 6: "pm25-35-50", 7: "pm25-50-75", 8: "pm25-over-75"}
 WHO_URL = "https://www.who.int/publications/i/item/9789240034228"
 
 

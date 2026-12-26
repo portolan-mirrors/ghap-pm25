@@ -73,7 +73,8 @@ def output(queries: dict, key: str) -> str:
 
 
 def class_table() -> str:
-    rows = ["| Class | PM2.5 (µg/m³) | Meaning | Colour |", "|---|---|---|---|"]
+    rows = ["| Class | PM2.5 (µg/m³) | Reference value at the upper edge | Colour |",
+            "|---|---|---|---|"]
     lo = 0
     for hi, value, text, colour in ghap.CLASSES:
         rng = f"over {lo:g}" if hi is None else f"{lo:g} to {hi:g}"
@@ -106,10 +107,12 @@ LIMITS = [
     "65535), as upstream. GDAL and rasterio return the stored integers unless you apply the "
     "scale.",
     "**Times are UTC.** The record notes that \"the data are recorded in UTC time\".",
-    "**WHO classes are for display.** The class pictures use the WHO 2021 *annual-mean* "
-    f"guideline and interim targets ([WHO 2021]({ghap.WHO_URL})). WHO sets no monthly "
-    "guideline, so on the monthly maps the classes only make months comparable; they are "
-    "not a compliance test. The 50 and 75 µg/m³ breaks are this mirror's, not WHO levels.",
+    "**The bands are concentration ranges, not compliance.** Their edges up to 35 µg/m³ are "
+    f"the WHO 2021 *annual-mean* guideline and interim-target levels ([WHO 2021]({ghap.WHO_URL}), "
+    "Table 0.1), used as reference values. WHO sets no monthly guideline, so on the monthly "
+    "maps a band only says how high the concentration is; even for an annual mean, a modelled "
+    "1 km value is not a compliance test. The 50 and 75 µg/m³ breaks are this mirror's, not "
+    "WHO levels.",
     "**Pixel shares are not area shares.** `ghap:aqg_pixel_percent` counts 0.01 degree "
     "pixels, which shrink towards the poles, so high latitudes weigh more than their area.",
     "**Not for site compliance.** A 1 km modelled mean is not a regulatory monitor reading.",
@@ -119,11 +122,18 @@ GRID_POINTER = (
     "**Grid placement and units.** Cells are placed by their upper-left corner as the publisher's converter does, which may differ by half a cell from the NetCDF's \"center\" label. Details in the [root agent guide](../AGENTS.md#quirks).")
 
 
-def quickstart(coll: str, queries: dict) -> list[str]:
-    """One recipe and its recorded output, for the collection README."""
+def quickstart(coll: str) -> list[str]:
+    """Links to the collection's recipes, which live once, in its AGENTS.md."""
     if coll == "pm25-yearly":
-        return [code("python", recipes.POINT_2022), "", output(queries, "point_2022"), ""]
-    return [code("python", recipes.MONTHLY), "", output(queries, "monthly"), ""]
+        return ["Read one year at three city centres with rasterio: "
+                "[one year at a point](AGENTS.md#recipe-one-year-at-a-point). For a series "
+                "over every year, driven by the DuckDB item index: "
+                "[a time series from the item index](AGENTS.md#recipe-a-time-series-from-the-item-index).",
+                ""]
+    return ["Read the twelve months of 2022 at one point with rasterio: "
+            "[twelve months at a point](AGENTS.md#recipe-twelve-months-at-a-point). The "
+            "DuckDB item-index recipes in the [yearly guide](../pm25-yearly/AGENTS.md) work on "
+            "this collection's `items.parquet` too.", ""]
 
 
 def background_shift() -> str:
@@ -176,8 +186,7 @@ def root_description(states: list[dict]) -> str:
         "GlobalHighAirPollutants (GHAP) series: gap-free ground-level fine particulate matter "
         f"over all land except Antarctica at 0.01 degree (about 1 km), as yearly and monthly means for {years(states)}, "
         "converted from the Zenodo NetCDF to COGs that keep the stored values, each with a "
-        "picture in the WHO "
-        "2021 guideline classes. CC BY 4.0. Read the [agent guide](AGENTS.md) before you "
+        "picture in concentration bands at the WHO 2021 annual reference levels. CC BY 4.0. Read the [agent guide](AGENTS.md) before you "
         "script reads.")
 
 
@@ -207,7 +216,7 @@ def root_readme(collections: list, up: dict, queries: dict) -> str:
         *rows,
         "",
         "Each item carries the 1 km PM2.5 COG (`data`), a full-resolution picture in "
-        "WHO guideline classes (`who-class`) and a link to the upstream NetCDF (`source`). "
+        "concentration bands (`who-class`) and a link to the upstream NetCDF (`source`). "
         "Read the [agent guide](AGENTS.md) before scripting reads.",
         "",
         "## What is not mirrored",
@@ -262,9 +271,11 @@ def root_agents(collections: list, up: dict, queries: dict) -> str:
         "",
         "## Quick check",
         "",
-        code("python", recipes.POINT_2022),
-        "",
-        output(queries, "point_2022"),
+        "Read 2022 values at three city centres with rasterio: the recipe and its recorded "
+        "output are in the yearly guide, "
+        "[one year at a point](pm25-yearly/AGENTS.md#recipe-one-year-at-a-point). The "
+        "[monthly guide](pm25-monthly/AGENTS.md#recipe-twelve-months-at-a-point) reads the "
+        "twelve months at one point.",
         "",
         "## Quirks",
         "",
@@ -285,7 +296,7 @@ def collection_description(coll: str, cst: list[dict]) -> str:
         f"{cad.capitalize()} mean ground-level PM2.5 from GlobalHighPM2.5 (Wei et al., 2023) at "
         f"0.01 degree (about 1 km) over all land except Antarctica, {span(cst)}: one item per "
         f"{'year' if cad == 'annual' else 'month'}, each with the uint16 COG (tenths of "
-        "a µg/m³) and a full-resolution picture in WHO 2021 guideline classes. Grouped by "
+        "a µg/m³) and a full-resolution picture in concentration bands. Grouped by "
         f"{'decade' if cad == 'annual' else 'year'}. Read the [agent guide](AGENTS.md) before "
         "you script reads.")
 
@@ -427,7 +438,7 @@ def collection_readme(coll: str, cst: list[dict], groups: dict, up: dict, querie
         "| `source` | The upstream NetCDF on Zenodo, with its size and md5. |",
         "",
         *derived_md(dv),
-        "## WHO guideline classes",
+        "## Concentration bands",
         "",
         class_table(),
         "",
@@ -440,13 +451,7 @@ def collection_readme(coll: str, cst: list[dict], groups: dict, up: dict, querie
         "",
         "## Quickstart",
         "",
-        *quickstart(coll, queries),
-        ("More recipes, with the item index in DuckDB, are in [AGENTS.md](AGENTS.md)."
-         if coll == "pm25-yearly" else
-         "The grid and quirks are in [AGENTS.md](AGENTS.md); the DuckDB item-index recipes in "
-         "the [yearly guide](../pm25-yearly/AGENTS.md) work on this collection's "
-         "`items.parquet` too."),
-        "",
+        *quickstart(coll),
         "## Accuracy",
         "",
         ACCURACY,

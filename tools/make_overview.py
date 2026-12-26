@@ -92,7 +92,7 @@ def thumbnail_label(collection: str, view: str) -> dict:
         it = items[st["item"]]
         when = str(it["year"]) if it["month"] is None else f"{it['year']}-{it['month']:02d}"
         return {"view": view, "source_checksum": st["checksum"],
-                "title": f"PM2.5 in WHO guideline classes, {when}",
+                "title": f"PM2.5 concentration bands, {when}",
                 "description": "The collection overview over Esri World Light Gray, 1024 x 683 "
                                "px, about 60 S to 84 N, made by tools/make_overview.py."}
     d = json.loads((ghap.STATE / "derived" / f"{collection}.json").read_text())

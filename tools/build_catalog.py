@@ -183,7 +183,7 @@ def providers() -> list[dict]:
         {"name": "Portolan Mirrors", "roles": ["host"], "url": ghap.HUMAN_BASE,
          "email": "nissim@radiant.earth",
          "description": "Converts the NetCDF files to COGs and hosts them on Source Cooperative "
-                        "with the STAC metadata, WHO-class pictures and documentation."},
+                        "with the STAC metadata, concentration-band pictures and documentation."},
     ]
 
 
@@ -223,7 +223,7 @@ def build_item(st: dict, up: dict, group_rel: str) -> dict:
         "sci:doi": rec["doi"],
         "renders": {
             "who-class": {
-                "title": "PM2.5 in WHO 2021 guideline classes",
+                "title": "PM2.5 concentration bands (WHO 2021 annual reference levels)",
                 "assets": ["who-class"],
                 "colormap": colormap(),
                 "nodata": ghap.CLASS_NODATA,
@@ -266,10 +266,11 @@ def build_item(st: dict, up: dict, group_rel: str) -> dict:
         },
         "who-class": {
             "href": f"./{ghap.VISUAL_NAME}", "type": COG, "roles": ["visual"],
-            "title": f"PM2.5 {cadence} mean, {label}, in WHO guideline classes (Web Mercator)",
+            "title": f"PM2.5 {cadence} mean, {label}, in concentration bands (Web Mercator)",
             "description": (
-                "The data grid classed by the WHO 2021 annual-mean air quality guideline and "
-                "interim targets (classes 1 to 8; 0 is no data), with an embedded palette, "
+                "The data grid in eight PM2.5 concentration bands (classes 1 to 8; 0 is no "
+                "data), whose edges up to 35 µg/m³ are the WHO 2021 annual-mean reference "
+                "levels, given as reference values only, with an embedded palette, "
                 "warped by nearest neighbour to the zoom-8 Web Mercator grid (611 m pixels, "
                 "finer than the source cells) so maps draw it at full resolution. A picture: "
                 "use the data asset for values."),
@@ -349,9 +350,13 @@ def style(coll: str, st: dict, ov_rel: str | None, label: str) -> dict:
                   {"id": "full", "type": "raster", "source": "full", "paint": paint}]
     return {
         "version": 8,
-        "name": f"PM2.5 in WHO guideline classes, {label}",
+        "name": f"PM2.5 concentration bands, {label}",
         "metadata": {"portolan:description": (
-            f"PM2.5 for {label} in the eight WHO-guideline classes over Esri World Light Gray. "
+            f"PM2.5 for {label} in eight concentration bands over Esri World Light Gray. The "
+            "band edges up to 35 µg/m³ are the WHO 2021 annual-mean reference levels (AQG 5, "
+            "interim targets 10, 15, 25, 35), shown as reference bands only: for a monthly "
+            "mean they mark how high the concentration is, not compliance with an annual "
+            "guideline. "
             f"{how} Colours come from the COGs' own palettes; no data is transparent. Needs "
             "maplibre-cog-protocol for cog:// sources.")},
         "sources": sources,
@@ -593,7 +598,7 @@ def main() -> int:
                 "data": {"type": COG, "roles": ["data"], "title": "PM2.5, 1 km (uint16 COG)",
                          "data_type": "uint16", "nodata": ghap.NODATA},
                 "who-class": {"type": COG, "roles": ["visual"],
-                              "title": "PM2.5 in WHO guideline classes (paletted COG, EPSG:3857)",
+                              "title": "PM2.5 concentration bands (paletted COG, EPSG:3857)",
                               "data_type": "uint8", "nodata": ghap.CLASS_NODATA,
                               "classification:classes": classes_json()},
                 "source": {"type": NETCDF, "roles": ["source"], "title": "Upstream NetCDF"},
@@ -628,7 +633,7 @@ def main() -> int:
                           **facts(pq)},
                 "overview": {
                     "href": "./overview.tif", "type": COG, "roles": ["overview", "visual"],
-                    "title": f"WHO-class overview, {ov_label} (newest period), 2.4 km",
+                    "title": f"Concentration-band overview, {ov_label} (newest period), 2.4 km",
                     "description": (f"The {ov_label} class picture on the zoom-{ghap.OVERVIEW_ZOOM} "
                                     "Web Mercator grid (2.4 km), MODE resampling, as 8-bit RGBA "
                                     "in the class colours (alpha 0 where there is no data). For "
@@ -682,7 +687,7 @@ def main() -> int:
                "title": cj["title"]} for c, cj, _ in collections],
             *nav_links("catalog.json"),
             {"rel": "icon", "href": "./_assets/icon.png", "type": "image/png",
-             "title": "Catalog icon (the eight WHO-class colours; not a publisher logo)"},
+             "title": "Catalog icon (the eight concentration-band colours; not a publisher logo)"},
         ],
     }
     dump(base / "catalog.json", root)
