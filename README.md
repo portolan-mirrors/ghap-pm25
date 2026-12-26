@@ -3,7 +3,7 @@
 A git-backed [Portolan](https://www.portolan-sdi.org/) mirror of
 [GlobalHighPM2.5](https://zenodo.org/records/21975240), the PM2.5 product of
 Jing Wei and co-authors' GlobalHighAirPollutants (GHAP) series: gap-free
-ground-level PM2.5 over all land at 0.01 degree (about 1 km), yearly and
+ground-level PM2.5 over all land except Antarctica at 0.01 degree (about 1 km), yearly and
 monthly from 2000 ([Wei et al. 2023, Nature Communications](https://pmc.ncbi.nlm.nih.gov/articles/PMC10724144/), doi:10.1038/s41467-023-43862-3).
 CC BY 4.0.
 
