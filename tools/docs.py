@@ -441,7 +441,11 @@ def collection_readme(coll: str, cst: list[dict], groups: dict, up: dict, querie
         "## Quickstart",
         "",
         *quickstart(coll, queries),
-        "More recipes, with the item index in DuckDB, are in [AGENTS.md](AGENTS.md).",
+        ("More recipes, with the item index in DuckDB, are in [AGENTS.md](AGENTS.md)."
+         if coll == "pm25-yearly" else
+         "The grid and quirks are in [AGENTS.md](AGENTS.md); the DuckDB item-index recipes in "
+         "the [yearly guide](../pm25-yearly/AGENTS.md) work on this collection's "
+         "`items.parquet` too."),
         "",
         "## Accuracy",
         "",
