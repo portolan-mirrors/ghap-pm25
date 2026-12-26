@@ -561,6 +561,8 @@ def main() -> int:
             write_items_parquet(parquet_rows, cdir / "items.parquet")
         pq = cdir / "items.parquet"
         thumb = cdir / "thumbnail.png"
+        # The thumbnail's label is recorded when it is drawn (make_overview.py).
+        thumb_label = json.loads((ghap.STATE / "thumbnails" / f"{coll}.json").read_text())
 
         def facts(p: Path) -> dict:
             if not p.exists():
@@ -642,14 +644,8 @@ def main() -> int:
                 **derived_assets,
                 "thumbnail": {"href": "./thumbnail.png", "type": "image/png",
                               "roles": ["thumbnail"],
-                              "title": (f"PM2.5 in WHO guideline classes, {ov_label}"
-                                        if who_default else
-                                        f"{dv['title']}, {dv['note']}"),
-                              "description": (("The overview" if who_default else
-                                               f"The {dv['name']} picture")
-                                              + " over Esri World Light Gray, 1024 x 683 px, "
-                                              "about 60 S to 84 N, made by "
-                                              "tools/make_overview.py."),
+                              "title": thumb_label["title"],
+                              "description": thumb_label["description"],
                               **facts(thumb)},
                 **styles,
             },

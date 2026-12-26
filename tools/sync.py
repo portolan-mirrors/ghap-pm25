@@ -180,7 +180,9 @@ def main() -> int:
                 what = (f"still shows {old['note']}" if old
                         else "dropped from the catalog")
                 print(f"{coll}: derived picture not rebuilt (an input COG is not local); "
-                      f"it {what}; run tools/make_change.py locally", flush=True)
+                      f"it {what}; run tools/make_change.py --collection {coll} and then "
+                      f"tools/make_overview.py --collection {coll} --thumbnail-only locally",
+                      flush=True)
     states = item_states()
     due_ids = {ghap.item_id(e["product"], e["year"], e["month"]) for e in due}
     for coll in ghap.COLLECTIONS:

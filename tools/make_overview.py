@@ -83,7 +83,26 @@ def warp(src: str, b: list[float], alg: str, bands: int) -> np.ndarray:
     return a.reshape(bands, H, W) if a.ndim == 2 else a
 
 
-def thumbnail(collection: str, overview: Path) -> None:
+def thumbnail_label(collection: str, view: str) -> dict:
+    """The title and description of what the thumbnail is drawn from, as of now."""
+    if view == "who-class":
+        st = json.loads((ghap.STATE / "overviews" / f"{collection}.json").read_text())
+        items = {json.loads(p.read_text())["id"]: json.loads(p.read_text())
+                 for p in (ghap.STATE / "items").glob(f"{collection}-*.json")}
+        it = items[st["item"]]
+        when = str(it["year"]) if it["month"] is None else f"{it['year']}-{it['month']:02d}"
+        return {"view": view, "source_checksum": st["checksum"],
+                "title": f"PM2.5 in WHO guideline classes, {when}",
+                "description": "The collection overview over Esri World Light Gray, 1024 x 683 "
+                               "px, about 60 S to 84 N, made by tools/make_overview.py."}
+    d = json.loads((ghap.STATE / "derived" / f"{collection}.json").read_text())
+    return {"view": view, "source_checksum": d["checksum"],
+            "title": f"{d['title']}, {d['note']}",
+            "description": f"The {d['name']} picture over Esri World Light Gray, 1024 x 683 px, "
+                           "about 60 S to 84 N, made by tools/make_overview.py."}
+
+
+def thumbnail(collection: str, overview: Path, view: str = "who-class") -> None:
     half_h = ghap.HALF * H / W
     b = [-ghap.HALF, CENTRE_Y - half_h, ghap.HALF, CENTRE_Y + half_h]
     with tempfile.TemporaryDirectory() as tmp:
@@ -99,6 +118,13 @@ def thumbnail(collection: str, overview: Path) -> None:
     out = ghap.CATALOG / collection / "thumbnail.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).save(out, optimize=True)
+    # Record what the picture shows, so its label follows the picture.
+    rec = ghap.STATE / "thumbnails" / f"{collection}.json"
+    rec.parent.mkdir(parents=True, exist_ok=True)
+    label = thumbnail_label(collection, view)
+    if sha256_multihash(overview) != label["source_checksum"]:
+        raise SystemExit(f"{collection}: {overview} is not the picture its state describes")
+    rec.write_text(json.dumps(label, indent=1, ensure_ascii=False) + "\n")
     print(f"{out.relative_to(ghap.ROOT)}: {cover:.0%} coloured")
 
 
@@ -108,17 +134,19 @@ def main() -> int:
     ap.add_argument("--no-thumbnail", action="store_true")
     ap.add_argument("--thumbnail-only", action="store_true",
                     help="redraw the thumbnail from the existing overview or derived picture")
+    ap.add_argument("--who-class", action="store_true",
+                    help="draw the thumbnail from the WHO-class overview whatever DEFAULT_VIEW says")
     args = ap.parse_args()
     for coll in ghap.COLLECTIONS:
         if args.collection and coll not in args.collection:
             continue
         ov = ghap.DATA / coll / "overview.tif" if args.thumbnail_only else build_overview(coll)
         if not args.no_thumbnail:
-            view = ghap.DEFAULT_VIEW[coll]
+            view = "who-class" if args.who_class else ghap.DEFAULT_VIEW[coll]
             pic = ov if view == "who-class" else ghap.DATA / coll / f"{view}.tif"
             if not pic.exists():
                 raise SystemExit(f"{coll}: {pic} is missing; run tools/make_change.py first")
-            thumbnail(coll, pic)
+            thumbnail(coll, pic, view)
     return 0
 
 
