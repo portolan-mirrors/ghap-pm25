@@ -385,7 +385,7 @@
     "thumbnail"
    ],
    "title": "PM2.5 in WHO guideline classes, 2022",
-   "description": "The overview over Esri World Light Gray, 1024 x 683 px, about 60 S to 84 N, made by tools/make_overview.py.",
+   "description": "The collection overview over Esri World Light Gray, 1024 x 683 px, about 60 S to 84 N, made by tools/make_overview.py.",
    "file:size": 166247,
    "file:checksum": "12204bbfd2e61ac74fe64d214fdf13614485f276ae73b9fe008152893eaacd0099f5"
   },

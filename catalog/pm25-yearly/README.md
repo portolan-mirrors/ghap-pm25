@@ -92,7 +92,27 @@ Pixel statistics over land, from the COGs' embedded statistics and the class cou
 
 ## Quickstart
 
-See [AGENTS.md](AGENTS.md) for recipes that read the published COGs with rasterio and the item index with DuckDB.
+```python
+import rasterio
+
+# 2022 annual mean PM2.5 at three city centres (lon, lat).
+url = "https://data.source.coop/portolan-mirrors/ghap-pm25/pm25-yearly/2020s/pm25-yearly-2022/pm25.tif"
+cities = {"Delhi": (77.209, 28.614), "Beijing": (116.397, 39.909), "Paris": (2.352, 48.857)}
+with rasterio.open(url) as src:
+    for name, raw in zip(cities, src.sample(cities.values())):
+        value = raw[0] * src.scales[0] + src.offsets[0]  # stored in tenths of a µg/m³
+        print(f"{name}: {value:.1f} µg/m³")
+```
+
+Output:
+
+```text
+Delhi: 97.4 µg/m³
+Beijing: 35.4 µg/m³
+Paris: 12.8 µg/m³
+```
+
+More recipes, with the item index in DuckDB, are in [AGENTS.md](AGENTS.md).
 
 ## Accuracy
 
@@ -101,7 +121,7 @@ The Zenodo record reports cross-validation coefficients of determination (CV-R²
 ## Known limitations
 
 - **Modelled, not measured.** Each pixel is a machine-learning estimate from ground measurements, satellite products, reanalysis and model simulations ([record](https://zenodo.org/records/21975240)). The error figures above are global cross-validation statistics; the upstream publishes no per-pixel uncertainty layer, so error in a region with few monitors is not quantified here.
-- **Grid placement and units.** Cells are placed by their upper-left corner as the publisher's converter does, which may differ by half a cell from the NetCDF's "center" label; values are uint16 tenths of a µg/m³. Details in the [root agent guide](../AGENTS.md#quirks).
+- **Grid placement and units.** Cells are placed by their upper-left corner as the publisher's converter does, which may differ by half a cell from the NetCDF's "center" label. Details in the [root agent guide](../AGENTS.md#quirks).
 - **Times are UTC.** The record notes that "the data are recorded in UTC time".
 - **WHO classes are for display.** The class pictures use the WHO 2021 *annual-mean* guideline and interim targets ([WHO 2021](https://www.who.int/publications/i/item/9789240034228)). WHO sets no monthly guideline, so on the monthly maps the classes only make months comparable; they are not a compliance test. The 50 and 75 µg/m³ breaks are this mirror's, not WHO levels.
 - **Pixel shares are not area shares.** `ghap:aqg_pixel_percent` counts 0.01 degree pixels, which shrink towards the poles, so high latitudes weigh more than their area.

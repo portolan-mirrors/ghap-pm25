@@ -636,17 +636,16 @@
    "roles": [
     "thumbnail"
    ],
-   "title": "PM2.5 in WHO guideline classes, December 2022",
-   "description": "The overview over Esri World Light Gray, 1024 x 683 px, about 60 S to 84 N, made by tools/make_overview.py.",
-   "file:size": 174925,
-   "file:checksum": "1220bcd9cd0e4afe5136b85708e501578717549e79ed432f71af6695d536f6cffb62"
+   "title": "Seasonal range of monthly mean PM2.5, highest minus lowest monthly mean in 2022",
+   "description": "The seasonal-range picture over Esri World Light Gray, 1024 x 683 px, about 60 S to 84 N, made by tools/make_overview.py.",
+   "file:size": 182535,
+   "file:checksum": "12209d24860e574ee4bbd7f177634f51e819f40c90ca582bd67bbcf2b01fb5b4887c"
   },
   "style-who-class-2022-12": {
    "href": "./styles/who-class-2022-12.json",
    "type": "application/vnd.mapbox.style+json",
    "roles": [
-    "style",
-    "default"
+    "style"
    ],
    "title": "PM2.5 in WHO guideline classes, December 2022 (newest period)",
    "description": "PM2.5 for December 2022 in the eight WHO-guideline classes over Esri World Light Gray. Zooms 0 to 6 draw the collection's 2.4 km overview (made from this period); from zoom 7 the item's full-resolution class picture. Colours come from the COGs' own palettes; no data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
@@ -668,7 +667,8 @@
    "href": "./styles/seasonal-range.json",
    "type": "application/vnd.mapbox.style+json",
    "roles": [
-    "style"
+    "style",
+    "default"
    ],
    "title": "Seasonal range of monthly mean PM2.5 (highest minus lowest monthly mean in 2022)",
    "description": "Seasonal range of monthly mean PM2.5: highest minus lowest monthly mean in 2022, from the items' pm25.tif averaged onto the zoom-6 Web Mercator grid (2.4 km), over Esri World Light Gray. Classes: #f2f0f7 5 or less µg/m³; #cbc9e2 5 to 10 µg/m³; #9e9ac8 10 to 20 µg/m³; #756bb1 20 to 40 µg/m³; #54278f 40 to 80 µg/m³; #2d004b over 80 µg/m³. Made by tools/make_change.py; no data is transparent. Needs maplibre-cog-protocol for cog:// sources.",

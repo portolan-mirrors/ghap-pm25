@@ -14,7 +14,7 @@ EPSG:4326, 0.01 degree cells, upper-left corner (-180, 90), 36000 x 18000. Dista
 
 - Stored values are tenths of a µg/m³; apply `src.scales[0]` (0.1). 65535 is no data.
 - rasterio's `sample` returns the nodata value (65535) for sea points, not a mask: check it before scaling.
-- **Grid placement and units.** Cells are placed by their upper-left corner as the publisher's converter does, which may differ by half a cell from the NetCDF's "center" label; values are uint16 tenths of a µg/m³. Details in the [root agent guide](../AGENTS.md#quirks).
+- **Grid placement and units.** Cells are placed by their upper-left corner as the publisher's converter does, which may differ by half a cell from the NetCDF's "center" label. Details in the [root agent guide](../AGENTS.md#quirks).
 
 ## Recipe: one year at a point
 
