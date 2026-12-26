@@ -11,7 +11,7 @@ GlobalHighPM2.5 estimates fine particulate matter (PM2.5) at ground level everyw
 | [GlobalHighPM2.5 annual mean PM2.5, 1 km (yearly)](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/ghap-pm25/pm25-yearly/collection.json) | 23 | 2000 to 2022 | [README](pm25-yearly/README.md) · [AGENTS.md](pm25-yearly/AGENTS.md) |
 | [GlobalHighPM2.5 monthly mean PM2.5, 1 km (monthly)](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/ghap-pm25/pm25-monthly/collection.json) | 276 | January 2000 to December 2022 | [README](pm25-monthly/README.md) · [AGENTS.md](pm25-monthly/AGENTS.md) |
 
-Each item carries the 1 km PM2.5 COG (`data`), a full-resolution picture in WHO guideline classes (`who-class`) and a link to the upstream NetCDF (`source`). Read the [agent guide](AGENTS.md) before scripting reads.
+Each item carries the 1 km PM2.5 COG (`data`), a full-resolution picture in concentration bands (`who-class`) and a link to the upstream NetCDF (`source`). Read the [agent guide](AGENTS.md) before scripting reads.
 
 ## What is not mirrored
 
@@ -19,7 +19,7 @@ The daily grids: the per-year Zenodo records hold 276 monthly zip archives of da
 
 ## Accuracy
 
-The Zenodo record reports cross-validation coefficients of determination (CV-R²) of 0.91, 0.97 and 0.98 and root-mean-square errors of 9.20, 4.15 and 2.77 µg/m³ for the daily, monthly and annual estimates ([record 21975240](https://zenodo.org/records/21975240)).
+The upstream cross-validation figures, and the limitations that go with them, are in each collection's README: [yearly](pm25-yearly/README.md#accuracy) and [monthly](pm25-monthly/README.md#accuracy).
 
 ## Licence and citation
 

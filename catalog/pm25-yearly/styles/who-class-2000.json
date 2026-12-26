@@ -1,8 +1,8 @@
 {
  "version": 8,
- "name": "PM2.5 in WHO guideline classes, 2000",
+ "name": "PM2.5 concentration bands, 2000",
  "metadata": {
-  "portolan:description": "PM2.5 for 2000 in the eight WHO-guideline classes over Esri World Light Gray. Every zoom draws the item's own class picture (its MODE overviews at low zoom, full resolution when zoomed in). Colours come from the COGs' own palettes; no data is transparent. Needs maplibre-cog-protocol for cog:// sources."
+  "portolan:description": "PM2.5 for 2000 in eight concentration bands over Esri World Light Gray. The band edges up to 35 µg/m³ are the WHO 2021 annual-mean reference levels (AQG 5, interim targets 10, 15, 25, 35), shown as reference bands only: for a monthly mean they mark how high the concentration is, not compliance with an annual guideline. Every zoom draws the item's own class picture (its MODE overviews at low zoom, full resolution when zoomed in). Colours come from the COGs' own palettes; no data is transparent. Needs maplibre-cog-protocol for cog:// sources."
  },
  "sources": {
   "basemap": {

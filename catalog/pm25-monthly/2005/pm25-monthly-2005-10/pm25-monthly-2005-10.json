@@ -70,7 +70,7 @@
   "sci:doi": "10.5281/zenodo.21921045",
   "renders": {
    "who-class": {
-    "title": "PM2.5 in WHO 2021 guideline classes",
+    "title": "PM2.5 concentration bands (WHO 2021 annual reference levels)",
     "assets": [
      "who-class"
     ],
@@ -227,8 +227,8 @@
    "roles": [
     "visual"
    ],
-   "title": "PM2.5 monthly mean, October 2005, in WHO guideline classes (Web Mercator)",
-   "description": "The data grid classed by the WHO 2021 annual-mean air quality guideline and interim targets (classes 1 to 8; 0 is no data), with an embedded palette, warped by nearest neighbour to the zoom-8 Web Mercator grid (611 m pixels, finer than the source cells) so maps draw it at full resolution. A picture: use the data asset for values.",
+   "title": "PM2.5 monthly mean, October 2005, in concentration bands (Web Mercator)",
+   "description": "The data grid in eight PM2.5 concentration bands (classes 1 to 8; 0 is no data), whose edges up to 35 µg/m³ are the WHO 2021 annual-mean reference levels, given as reference values only, with an embedded palette, warped by nearest neighbour to the zoom-8 Web Mercator grid (611 m pixels, finer than the source cells) so maps draw it at full resolution. A picture: use the data asset for values.",
    "file:size": 23235408,
    "file:checksum": "1220d4fd1fe2eb9d100950d58e67de48d990d9216ee8b03c3c5343eeffed509c567f",
    "proj:code": "EPSG:3857",
@@ -249,58 +249,58 @@
    "classification:classes": [
     {
      "value": 1,
-     "name": "aqg",
+     "name": "pm25-0-5",
      "title": "0 to 5 µg/m³",
-     "description": "0 to 5 µg/m³: meets the WHO air quality guideline (AQG 5)",
+     "description": "0 to 5 µg/m³: upper edge 5, the WHO 2021 annual AQG level, a reference value only",
      "color_hint": "1A9641"
     },
     {
      "value": 2,
-     "name": "it4",
+     "name": "pm25-5-10",
      "title": "5 to 10 µg/m³",
-     "description": "5 to 10 µg/m³: meets WHO interim target 4 (IT-4 10)",
+     "description": "5 to 10 µg/m³: upper edge 10, the WHO annual interim target 4 level, a reference value only",
      "color_hint": "A6D96A"
     },
     {
      "value": 3,
-     "name": "it3",
+     "name": "pm25-10-15",
      "title": "10 to 15 µg/m³",
-     "description": "10 to 15 µg/m³: meets WHO interim target 3 (IT-3 15)",
+     "description": "10 to 15 µg/m³: upper edge 15, the WHO annual interim target 3 level, a reference value only",
      "color_hint": "FFFFBF"
     },
     {
      "value": 4,
-     "name": "it2",
+     "name": "pm25-15-25",
      "title": "15 to 25 µg/m³",
-     "description": "15 to 25 µg/m³: meets WHO interim target 2 (IT-2 25)",
+     "description": "15 to 25 µg/m³: upper edge 25, the WHO annual interim target 2 level, a reference value only",
      "color_hint": "FDAE61"
     },
     {
      "value": 5,
-     "name": "it1",
+     "name": "pm25-25-35",
      "title": "25 to 35 µg/m³",
-     "description": "25 to 35 µg/m³: meets WHO interim target 1 (IT-1 35)",
+     "description": "25 to 35 µg/m³: upper edge 35, the WHO annual interim target 1 level, a reference value only",
      "color_hint": "F46D43"
     },
     {
      "value": 6,
-     "name": "above-it1-35-50",
+     "name": "pm25-35-50",
      "title": "35 to 50 µg/m³",
-     "description": "35 to 50 µg/m³: above WHO interim target 1",
+     "description": "35 to 50 µg/m³: above the WHO annual interim target 1 level (35); 50 is not a WHO annual level",
      "color_hint": "D73027"
     },
     {
      "value": 7,
-     "name": "above-it1-50-75",
+     "name": "pm25-50-75",
      "title": "50 to 75 µg/m³",
-     "description": "50 to 75 µg/m³: above WHO interim target 1",
+     "description": "50 to 75 µg/m³: the 50 and 75 edges are not WHO annual levels",
      "color_hint": "A50026"
     },
     {
      "value": 8,
-     "name": "above-it1-75",
+     "name": "pm25-over-75",
      "title": "over 75 µg/m³",
-     "description": "over 75 µg/m³: above WHO interim target 1",
+     "description": "over 75 µg/m³: 75 is not a WHO annual level",
      "color_hint": "54002A"
     }
    ]

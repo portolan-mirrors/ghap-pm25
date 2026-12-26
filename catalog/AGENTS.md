@@ -15,25 +15,7 @@ Read the collection guides for recipes: [pm25-yearly](pm25-yearly/AGENTS.md), [p
 
 ## Quick check
 
-```python
-import rasterio
-
-# 2022 annual mean PM2.5 at three city centres (lon, lat).
-url = "https://data.source.coop/portolan-mirrors/ghap-pm25/pm25-yearly/2020s/pm25-yearly-2022/pm25.tif"
-cities = {"Delhi": (77.209, 28.614), "Beijing": (116.397, 39.909), "Paris": (2.352, 48.857)}
-with rasterio.open(url) as src:
-    for name, raw in zip(cities, src.sample(cities.values())):
-        value = raw[0] * src.scales[0] + src.offsets[0]  # stored in tenths of a µg/m³
-        print(f"{name}: {value:.1f} µg/m³")
-```
-
-Output:
-
-```text
-Delhi: 97.4 µg/m³
-Beijing: 35.4 µg/m³
-Paris: 12.8 µg/m³
-```
+Read 2022 values at three city centres with rasterio: the recipe and its recorded output are in the yearly guide, [one year at a point](pm25-yearly/AGENTS.md#recipe-one-year-at-a-point). The [monthly guide](pm25-monthly/AGENTS.md#recipe-twelve-months-at-a-point) reads the twelve months at one point.
 
 ## Quirks
 

@@ -11,7 +11,7 @@
  ],
  "id": "pm25-yearly",
  "title": "GlobalHighPM2.5 annual mean PM2.5, 1 km (yearly)",
- "description": "Annual mean ground-level PM2.5 from GlobalHighPM2.5 (Wei et al., 2023) at 0.01 degree (about 1 km) over all land except Antarctica, 2000 to 2022: one item per year, each with the uint16 COG (tenths of a µg/m³) and a full-resolution picture in WHO 2021 guideline classes. Grouped by decade. Read the [agent guide](AGENTS.md) before you script reads.",
+ "description": "Annual mean ground-level PM2.5 from GlobalHighPM2.5 (Wei et al., 2023) at 0.01 degree (about 1 km) over all land except Antarctica, 2000 to 2022: one item per year, each with the uint16 COG (tenths of a µg/m³) and a full-resolution picture in concentration bands. Grouped by decade. Read the [agent guide](AGENTS.md) before you script reads.",
  "keywords": [
   "PM2.5",
   "fine particulate matter",
@@ -43,7 +43,7 @@
    ],
    "url": "https://source.coop/portolan-mirrors/ghap-pm25",
    "email": "nissim@radiant.earth",
-   "description": "Converts the NetCDF files to COGs and hosts them on Source Cooperative with the STAC metadata, WHO-class pictures and documentation."
+   "description": "Converts the NetCDF files to COGs and hosts them on Source Cooperative with the STAC metadata, concentration-band pictures and documentation."
   }
  ],
  "contacts": [
@@ -106,64 +106,64 @@
    "roles": [
     "visual"
    ],
-   "title": "PM2.5 in WHO guideline classes (paletted COG, EPSG:3857)",
+   "title": "PM2.5 concentration bands (paletted COG, EPSG:3857)",
    "data_type": "uint8",
    "nodata": 0,
    "classification:classes": [
     {
      "value": 1,
-     "name": "aqg",
+     "name": "pm25-0-5",
      "title": "0 to 5 µg/m³",
-     "description": "0 to 5 µg/m³: meets the WHO air quality guideline (AQG 5)",
+     "description": "0 to 5 µg/m³: upper edge 5, the WHO 2021 annual AQG level, a reference value only",
      "color_hint": "1A9641"
     },
     {
      "value": 2,
-     "name": "it4",
+     "name": "pm25-5-10",
      "title": "5 to 10 µg/m³",
-     "description": "5 to 10 µg/m³: meets WHO interim target 4 (IT-4 10)",
+     "description": "5 to 10 µg/m³: upper edge 10, the WHO annual interim target 4 level, a reference value only",
      "color_hint": "A6D96A"
     },
     {
      "value": 3,
-     "name": "it3",
+     "name": "pm25-10-15",
      "title": "10 to 15 µg/m³",
-     "description": "10 to 15 µg/m³: meets WHO interim target 3 (IT-3 15)",
+     "description": "10 to 15 µg/m³: upper edge 15, the WHO annual interim target 3 level, a reference value only",
      "color_hint": "FFFFBF"
     },
     {
      "value": 4,
-     "name": "it2",
+     "name": "pm25-15-25",
      "title": "15 to 25 µg/m³",
-     "description": "15 to 25 µg/m³: meets WHO interim target 2 (IT-2 25)",
+     "description": "15 to 25 µg/m³: upper edge 25, the WHO annual interim target 2 level, a reference value only",
      "color_hint": "FDAE61"
     },
     {
      "value": 5,
-     "name": "it1",
+     "name": "pm25-25-35",
      "title": "25 to 35 µg/m³",
-     "description": "25 to 35 µg/m³: meets WHO interim target 1 (IT-1 35)",
+     "description": "25 to 35 µg/m³: upper edge 35, the WHO annual interim target 1 level, a reference value only",
      "color_hint": "F46D43"
     },
     {
      "value": 6,
-     "name": "above-it1-35-50",
+     "name": "pm25-35-50",
      "title": "35 to 50 µg/m³",
-     "description": "35 to 50 µg/m³: above WHO interim target 1",
+     "description": "35 to 50 µg/m³: above the WHO annual interim target 1 level (35); 50 is not a WHO annual level",
      "color_hint": "D73027"
     },
     {
      "value": 7,
-     "name": "above-it1-50-75",
+     "name": "pm25-50-75",
      "title": "50 to 75 µg/m³",
-     "description": "50 to 75 µg/m³: above WHO interim target 1",
+     "description": "50 to 75 µg/m³: the 50 and 75 edges are not WHO annual levels",
      "color_hint": "A50026"
     },
     {
      "value": 8,
-     "name": "above-it1-75",
+     "name": "pm25-over-75",
      "title": "over 75 µg/m³",
-     "description": "over 75 µg/m³: above WHO interim target 1",
+     "description": "over 75 µg/m³: 75 is not a WHO annual level",
      "color_hint": "54002A"
     }
    ]
@@ -282,8 +282,8 @@
    ],
    "title": "Item index (stac-geoparquet)",
    "description": "Every item of this collection, one row per year, with absolute asset hrefs.",
-   "file:size": 47621,
-   "file:checksum": "1220dc6d04714df2fa76ff62fd88e5a9ecdd47c55574d62eefe8a1b309f0b517d455"
+   "file:size": 47850,
+   "file:checksum": "122061dff8325cd2e52072b43a40cc245acb478833d41e4de6e92b5bb19a009670ec"
   },
   "overview": {
    "href": "./overview.tif",
@@ -292,7 +292,7 @@
     "overview",
     "visual"
    ],
-   "title": "WHO-class overview, 2022 (newest period), 2.4 km",
+   "title": "Concentration-band overview, 2022 (newest period), 2.4 km",
    "description": "The 2022 class picture on the zoom-6 Web Mercator grid (2.4 km), MODE resampling, as 8-bit RGBA in the class colours (alpha 0 where there is no data). For the whole-world view; items carry full resolution.",
    "file:size": 4776914,
    "file:checksum": "1220c73fefddff528b8373e43cff3189e995ab6d8cb84c10a732e407bbb06edb8f72",
@@ -384,7 +384,7 @@
    "roles": [
     "thumbnail"
    ],
-   "title": "PM2.5 in WHO guideline classes, 2022",
+   "title": "PM2.5 concentration bands, 2022",
    "description": "The collection overview over Esri World Light Gray, 1024 x 683 px, about 60 S to 84 N, made by tools/make_overview.py.",
    "file:size": 166247,
    "file:checksum": "12204bbfd2e61ac74fe64d214fdf13614485f276ae73b9fe008152893eaacd0099f5"
@@ -396,10 +396,10 @@
     "style",
     "default"
    ],
-   "title": "PM2.5 in WHO guideline classes, 2022 (newest period)",
-   "description": "PM2.5 for 2022 in the eight WHO-guideline classes over Esri World Light Gray. Zooms 0 to 6 draw the collection's 2.4 km overview (made from this period); from zoom 7 the item's full-resolution class picture. Colours come from the COGs' own palettes; no data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
-   "file:size": 1638,
-   "file:checksum": "1220b1d3e5ba8e2a3d87d9199ef4105a5e8fb01eebc1bbb3477d9c14f83103bca85f"
+   "title": "PM2.5 concentration bands, 2022 (newest period)",
+   "description": "PM2.5 for 2022 in eight concentration bands over Esri World Light Gray. The band edges up to 35 µg/m³ are the WHO 2021 annual-mean reference levels (AQG 5, interim targets 10, 15, 25, 35), shown as reference bands only: for a monthly mean they mark how high the concentration is, not compliance with an annual guideline. Zooms 0 to 6 draw the collection's 2.4 km overview (made from this period); from zoom 7 the item's full-resolution class picture. Colours come from the COGs' own palettes; no data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
+   "file:size": 1878,
+   "file:checksum": "1220573e867df420c1009a8647df0660d4eca934ddd7227b45a0ce33a0dfdb27d2c2"
   },
   "style-who-class-2000": {
    "href": "./styles/who-class-2000.json",
@@ -407,10 +407,10 @@
    "roles": [
     "style"
    ],
-   "title": "PM2.5 in WHO guideline classes, 2000 (first period)",
-   "description": "PM2.5 for 2000 in the eight WHO-guideline classes over Esri World Light Gray. Every zoom draws the item's own class picture (its MODE overviews at low zoom, full resolution when zoomed in). Colours come from the COGs' own palettes; no data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
-   "file:size": 1187,
-   "file:checksum": "1220db3ca18f22c06e22a744cffeeff8a66e29dcd34e4aec42dda9e49b089e7cc3f6"
+   "title": "PM2.5 concentration bands, 2000 (first period)",
+   "description": "PM2.5 for 2000 in eight concentration bands over Esri World Light Gray. The band edges up to 35 µg/m³ are the WHO 2021 annual-mean reference levels (AQG 5, interim targets 10, 15, 25, 35), shown as reference bands only: for a monthly mean they mark how high the concentration is, not compliance with an annual guideline. Every zoom draws the item's own class picture (its MODE overviews at low zoom, full resolution when zoomed in). Colours come from the COGs' own palettes; no data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
+   "file:size": 1427,
+   "file:checksum": "1220fb5b1c23186defa13c5b4b568ea11a843f4d96f4483bf94c636fb9781f4af628"
   },
   "style-change": {
    "href": "./styles/change.json",
