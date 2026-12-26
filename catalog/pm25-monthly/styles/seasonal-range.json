@@ -1,0 +1,40 @@
+{
+ "version": 8,
+ "name": "Seasonal range of monthly mean PM2.5 (highest minus lowest monthly mean in 2022)",
+ "metadata": {
+  "portolan:description": "Seasonal range of monthly mean PM2.5: highest minus lowest monthly mean in 2022, from the items' pm25.tif averaged onto the zoom-6 Web Mercator grid (2.4 km), over Esri World Light Gray. Classes: #f2f0f7 under 5 µg/m³; #cbc9e2 5 to 10 µg/m³; #9e9ac8 10 to 20 µg/m³; #756bb1 20 to 40 µg/m³; #54278f 40 to 80 µg/m³; #2d004b over 80 µg/m³. Made by tools/make_change.py; no data is transparent. Needs maplibre-cog-protocol for cog:// sources."
+ },
+ "sources": {
+  "basemap": {
+   "type": "raster",
+   "tileSize": 256,
+   "attribution": "Esri, HERE, Garmin, (c) OpenStreetMap contributors",
+   "tiles": [
+    "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+   ]
+  },
+  "derived": {
+   "type": "raster",
+   "tileSize": 256,
+   "url": "cog://https://data.source.coop/portolan-mirrors/ghap-pm25/pm25-monthly/seasonal-range.tif",
+   "maxzoom": 6,
+   "attribution": "Wei et al. (2023), GlobalHighPM2.5, CC BY 4.0"
+  }
+ },
+ "layers": [
+  {
+   "id": "basemap",
+   "type": "raster",
+   "source": "basemap"
+  },
+  {
+   "id": "derived",
+   "type": "raster",
+   "source": "derived",
+   "paint": {
+    "raster-resampling": "nearest",
+    "raster-opacity": 0.85
+   }
+  }
+ ]
+}

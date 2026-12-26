@@ -1,0 +1,90 @@
+{
+ "collection": "pm25-yearly",
+ "name": "change",
+ "title": "Change in annual mean PM2.5",
+ "note": "2022 annual mean minus 2000 annual mean",
+ "inputs": [
+  {
+   "id": "pm25-yearly-2000",
+   "data_checksum": "12203cfdaa74effd221aa2c4ff79ea21256308d0f9ab7ec4726e864fb162988b53e5"
+  },
+  {
+   "id": "pm25-yearly-2022",
+   "data_checksum": "1220b319615b6c75d954d5c1b152951b2d24bf75e30a33f89752e2b42c74ebba8f5b"
+  }
+ ],
+ "classes": [
+  {
+   "value": 1,
+   "description": "fell by more than 20",
+   "color": "#053061"
+  },
+  {
+   "value": 2,
+   "description": "fell by 10 to 20",
+   "color": "#2166ac"
+  },
+  {
+   "value": 3,
+   "description": "fell by 5 to 10",
+   "color": "#4393c3"
+  },
+  {
+   "value": 4,
+   "description": "fell by 2 to 5",
+   "color": "#92c5de"
+  },
+  {
+   "value": 5,
+   "description": "changed by less than 2",
+   "color": "#f7f7f7"
+  },
+  {
+   "value": 6,
+   "description": "rose by 2 to 5",
+   "color": "#f4a582"
+  },
+  {
+   "value": 7,
+   "description": "rose by 5 to 10",
+   "color": "#d6604d"
+  },
+  {
+   "value": 8,
+   "description": "rose by 10 to 20",
+   "color": "#b2182b"
+  },
+  {
+   "value": 9,
+   "description": "rose by more than 20",
+   "color": "#67001f"
+  }
+ ],
+ "class_pixels": {
+  "1": 266731,
+  "2": 3387537,
+  "3": 18133299,
+  "4": 21468391,
+  "5": 7146002,
+  "6": 1909056,
+  "7": 1621682,
+  "8": 839271,
+  "9": 58341
+ },
+ "valid_pixels": 54830310,
+ "size": 7724745,
+ "checksum": "1220f09f4bc00a3c75f0bd8398fc39c58d1a94a07944fdf9fa9d9c613bb77c1a2e85",
+ "shape": [
+  11125,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  18809623.920416173
+ ],
+ "overviews": 5
+}

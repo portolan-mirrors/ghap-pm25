@@ -1,0 +1,84 @@
+{
+ "type": "Catalog",
+ "stac_version": "1.1.0",
+ "stac_extensions": [
+  "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json"
+ ],
+ "id": "pm25-yearly-2020s",
+ "title": "PM2.5 annual means, 2020-2022",
+ "description": "The 3 annual PM2.5 items for 2020 to 2022. See the collection's [agent guide](../AGENTS.md).",
+ "updated": "2026-08-17T09:55:45Z",
+ "links": [
+  {
+   "rel": "root",
+   "href": "../../catalog.json",
+   "type": "application/json",
+   "title": "GlobalHighPM2.5 (GHAP): 1 km ground-level PM2.5 over global land"
+  },
+  {
+   "rel": "parent",
+   "href": "../collection.json",
+   "type": "application/json",
+   "title": "GlobalHighPM2.5 annual mean PM2.5, 1 km (yearly)"
+  },
+  {
+   "rel": "self",
+   "href": "https://data.source.coop/portolan-mirrors/ghap-pm25/pm25-yearly/2020s/catalog.json",
+   "type": "application/json"
+  },
+  {
+   "rel": "describedby",
+   "href": "./README.md",
+   "type": "text/markdown",
+   "title": "README"
+  },
+  {
+   "rel": "agents",
+   "href": "./AGENTS.md",
+   "type": "text/markdown",
+   "title": "Agent guide"
+  },
+  {
+   "rel": "alternate",
+   "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/ghap-pm25/pm25-yearly/2020s/catalog.json",
+   "type": "text/html",
+   "title": "Open in the Portolan data browser"
+  },
+  {
+   "rel": "vcs",
+   "href": "https://github.com/portolan-mirrors/ghap-pm25",
+   "type": "text/html",
+   "title": "Source repository"
+  },
+  {
+   "rel": "issues",
+   "href": "https://github.com/portolan-mirrors/ghap-pm25/issues",
+   "type": "text/html",
+   "title": "Report a problem with this mirror"
+  },
+  {
+   "rel": "about",
+   "href": "https://source.coop/portolan-mirrors/ghap-pm25",
+   "type": "text/html",
+   "title": "Hosting page on Source Cooperative"
+  },
+  {
+   "rel": "item",
+   "href": "./pm25-yearly-2020/pm25-yearly-2020.json",
+   "type": "application/geo+json",
+   "title": "PM2.5, annual mean, 2020"
+  },
+  {
+   "rel": "item",
+   "href": "./pm25-yearly-2021/pm25-yearly-2021.json",
+   "type": "application/geo+json",
+   "title": "PM2.5, annual mean, 2021"
+  },
+  {
+   "rel": "item",
+   "href": "./pm25-yearly-2022/pm25-yearly-2022.json",
+   "type": "application/geo+json",
+   "title": "PM2.5, annual mean, 2022"
+  }
+ ]
+}

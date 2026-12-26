@@ -1,0 +1,138 @@
+{
+ "type": "Catalog",
+ "stac_version": "1.1.0",
+ "stac_extensions": [
+  "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json"
+ ],
+ "id": "pm25-monthly-2017",
+ "title": "PM2.5 monthly means, 2017",
+ "description": "The 12 monthly PM2.5 items for January 2017 to December 2017. See the collection's [agent guide](../AGENTS.md).",
+ "updated": "2026-08-17T06:15:51Z",
+ "links": [
+  {
+   "rel": "root",
+   "href": "../../catalog.json",
+   "type": "application/json",
+   "title": "GlobalHighPM2.5 (GHAP): 1 km ground-level PM2.5 over global land"
+  },
+  {
+   "rel": "parent",
+   "href": "../collection.json",
+   "type": "application/json",
+   "title": "GlobalHighPM2.5 monthly mean PM2.5, 1 km (monthly)"
+  },
+  {
+   "rel": "self",
+   "href": "https://data.source.coop/portolan-mirrors/ghap-pm25/pm25-monthly/2017/catalog.json",
+   "type": "application/json"
+  },
+  {
+   "rel": "describedby",
+   "href": "./README.md",
+   "type": "text/markdown",
+   "title": "README"
+  },
+  {
+   "rel": "agents",
+   "href": "./AGENTS.md",
+   "type": "text/markdown",
+   "title": "Agent guide"
+  },
+  {
+   "rel": "alternate",
+   "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/ghap-pm25/pm25-monthly/2017/catalog.json",
+   "type": "text/html",
+   "title": "Open in the Portolan data browser"
+  },
+  {
+   "rel": "vcs",
+   "href": "https://github.com/portolan-mirrors/ghap-pm25",
+   "type": "text/html",
+   "title": "Source repository"
+  },
+  {
+   "rel": "issues",
+   "href": "https://github.com/portolan-mirrors/ghap-pm25/issues",
+   "type": "text/html",
+   "title": "Report a problem with this mirror"
+  },
+  {
+   "rel": "about",
+   "href": "https://source.coop/portolan-mirrors/ghap-pm25",
+   "type": "text/html",
+   "title": "Hosting page on Source Cooperative"
+  },
+  {
+   "rel": "item",
+   "href": "./pm25-monthly-2017-01/pm25-monthly-2017-01.json",
+   "type": "application/geo+json",
+   "title": "PM2.5, monthly mean, January 2017"
+  },
+  {
+   "rel": "item",
+   "href": "./pm25-monthly-2017-02/pm25-monthly-2017-02.json",
+   "type": "application/geo+json",
+   "title": "PM2.5, monthly mean, February 2017"
+  },
+  {
+   "rel": "item",
+   "href": "./pm25-monthly-2017-03/pm25-monthly-2017-03.json",
+   "type": "application/geo+json",
+   "title": "PM2.5, monthly mean, March 2017"
+  },
+  {
+   "rel": "item",
+   "href": "./pm25-monthly-2017-04/pm25-monthly-2017-04.json",
+   "type": "application/geo+json",
+   "title": "PM2.5, monthly mean, April 2017"
+  },
+  {
+   "rel": "item",
+   "href": "./pm25-monthly-2017-05/pm25-monthly-2017-05.json",
+   "type": "application/geo+json",
+   "title": "PM2.5, monthly mean, May 2017"
+  },
+  {
+   "rel": "item",
+   "href": "./pm25-monthly-2017-06/pm25-monthly-2017-06.json",
+   "type": "application/geo+json",
+   "title": "PM2.5, monthly mean, June 2017"
+  },
+  {
+   "rel": "item",
+   "href": "./pm25-monthly-2017-07/pm25-monthly-2017-07.json",
+   "type": "application/geo+json",
+   "title": "PM2.5, monthly mean, July 2017"
+  },
+  {
+   "rel": "item",
+   "href": "./pm25-monthly-2017-08/pm25-monthly-2017-08.json",
+   "type": "application/geo+json",
+   "title": "PM2.5, monthly mean, August 2017"
+  },
+  {
+   "rel": "item",
+   "href": "./pm25-monthly-2017-09/pm25-monthly-2017-09.json",
+   "type": "application/geo+json",
+   "title": "PM2.5, monthly mean, September 2017"
+  },
+  {
+   "rel": "item",
+   "href": "./pm25-monthly-2017-10/pm25-monthly-2017-10.json",
+   "type": "application/geo+json",
+   "title": "PM2.5, monthly mean, October 2017"
+  },
+  {
+   "rel": "item",
+   "href": "./pm25-monthly-2017-11/pm25-monthly-2017-11.json",
+   "type": "application/geo+json",
+   "title": "PM2.5, monthly mean, November 2017"
+  },
+  {
+   "rel": "item",
+   "href": "./pm25-monthly-2017-12/pm25-monthly-2017-12.json",
+   "type": "application/geo+json",
+   "title": "PM2.5, monthly mean, December 2017"
+  }
+ ]
+}

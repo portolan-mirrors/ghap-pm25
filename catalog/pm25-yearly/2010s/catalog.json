@@ -1,0 +1,126 @@
+{
+ "type": "Catalog",
+ "stac_version": "1.1.0",
+ "stac_extensions": [
+  "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json"
+ ],
+ "id": "pm25-yearly-2010s",
+ "title": "PM2.5 annual means, 2010-2019",
+ "description": "The 10 annual PM2.5 items for 2010 to 2019. See the collection's [agent guide](../AGENTS.md).",
+ "updated": "2026-08-17T09:55:45Z",
+ "links": [
+  {
+   "rel": "root",
+   "href": "../../catalog.json",
+   "type": "application/json",
+   "title": "GlobalHighPM2.5 (GHAP): 1 km ground-level PM2.5 over global land"
+  },
+  {
+   "rel": "parent",
+   "href": "../collection.json",
+   "type": "application/json",
+   "title": "GlobalHighPM2.5 annual mean PM2.5, 1 km (yearly)"
+  },
+  {
+   "rel": "self",
+   "href": "https://data.source.coop/portolan-mirrors/ghap-pm25/pm25-yearly/2010s/catalog.json",
+   "type": "application/json"
+  },
+  {
+   "rel": "describedby",
+   "href": "./README.md",
+   "type": "text/markdown",
+   "title": "README"
+  },
+  {
+   "rel": "agents",
+   "href": "./AGENTS.md",
+   "type": "text/markdown",
+   "title": "Agent guide"
+  },
+  {
+   "rel": "alternate",
+   "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/ghap-pm25/pm25-yearly/2010s/catalog.json",
+   "type": "text/html",
+   "title": "Open in the Portolan data browser"
+  },
+  {
+   "rel": "vcs",
+   "href": "https://github.com/portolan-mirrors/ghap-pm25",
+   "type": "text/html",
+   "title": "Source repository"
+  },
+  {
+   "rel": "issues",
+   "href": "https://github.com/portolan-mirrors/ghap-pm25/issues",
+   "type": "text/html",
+   "title": "Report a problem with this mirror"
+  },
+  {
+   "rel": "about",
+   "href": "https://source.coop/portolan-mirrors/ghap-pm25",
+   "type": "text/html",
+   "title": "Hosting page on Source Cooperative"
+  },
+  {
+   "rel": "item",
+   "href": "./pm25-yearly-2010/pm25-yearly-2010.json",
+   "type": "application/geo+json",
+   "title": "PM2.5, annual mean, 2010"
+  },
+  {
+   "rel": "item",
+   "href": "./pm25-yearly-2011/pm25-yearly-2011.json",
+   "type": "application/geo+json",
+   "title": "PM2.5, annual mean, 2011"
+  },
+  {
+   "rel": "item",
+   "href": "./pm25-yearly-2012/pm25-yearly-2012.json",
+   "type": "application/geo+json",
+   "title": "PM2.5, annual mean, 2012"
+  },
+  {
+   "rel": "item",
+   "href": "./pm25-yearly-2013/pm25-yearly-2013.json",
+   "type": "application/geo+json",
+   "title": "PM2.5, annual mean, 2013"
+  },
+  {
+   "rel": "item",
+   "href": "./pm25-yearly-2014/pm25-yearly-2014.json",
+   "type": "application/geo+json",
+   "title": "PM2.5, annual mean, 2014"
+  },
+  {
+   "rel": "item",
+   "href": "./pm25-yearly-2015/pm25-yearly-2015.json",
+   "type": "application/geo+json",
+   "title": "PM2.5, annual mean, 2015"
+  },
+  {
+   "rel": "item",
+   "href": "./pm25-yearly-2016/pm25-yearly-2016.json",
+   "type": "application/geo+json",
+   "title": "PM2.5, annual mean, 2016"
+  },
+  {
+   "rel": "item",
+   "href": "./pm25-yearly-2017/pm25-yearly-2017.json",
+   "type": "application/geo+json",
+   "title": "PM2.5, annual mean, 2017"
+  },
+  {
+   "rel": "item",
+   "href": "./pm25-yearly-2018/pm25-yearly-2018.json",
+   "type": "application/geo+json",
+   "title": "PM2.5, annual mean, 2018"
+  },
+  {
+   "rel": "item",
+   "href": "./pm25-yearly-2019/pm25-yearly-2019.json",
+   "type": "application/geo+json",
+   "title": "PM2.5, annual mean, 2019"
+  }
+ ]
+}

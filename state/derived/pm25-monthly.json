@@ -1,0 +1,112 @@
+{
+ "collection": "pm25-monthly",
+ "name": "seasonal-range",
+ "title": "Seasonal range of monthly mean PM2.5",
+ "note": "highest minus lowest monthly mean in 2022",
+ "inputs": [
+  {
+   "id": "pm25-monthly-2022-01",
+   "data_checksum": "12204eaf71fee0106b377eaaaca0401cd069ff83ec57636de52c63cabcdbc640baf6"
+  },
+  {
+   "id": "pm25-monthly-2022-02",
+   "data_checksum": "122033c061dc8922678fe4654af46cb20ab512a3b777a97819e16cf4edf0603f7ff7"
+  },
+  {
+   "id": "pm25-monthly-2022-03",
+   "data_checksum": "122010014eda13add2203daf420de45d45373572ac7df33697cd2223926b8dc61b14"
+  },
+  {
+   "id": "pm25-monthly-2022-04",
+   "data_checksum": "1220a0b1bcba44d5764fdf9b47797d06688d77dc02e6d503a77ef96ba1d313d93ba9"
+  },
+  {
+   "id": "pm25-monthly-2022-05",
+   "data_checksum": "122059abbeec06e4cb97657a1af7616c94b77721bfb0ff73f79462e0c450d584b76c"
+  },
+  {
+   "id": "pm25-monthly-2022-06",
+   "data_checksum": "1220435b66911114246a1fd13700c8e6c123286fbe7dae5ab200abc73634b7cc2207"
+  },
+  {
+   "id": "pm25-monthly-2022-07",
+   "data_checksum": "1220bf8242a83956bf33663e5f043f11940169ee9757032d2963592a2bff1fd3b8d4"
+  },
+  {
+   "id": "pm25-monthly-2022-08",
+   "data_checksum": "1220eb4fad1e19cfaae4e1e68b80a898507f73684a75415e43b51b26786f50f2b348"
+  },
+  {
+   "id": "pm25-monthly-2022-09",
+   "data_checksum": "12201548f816dd7715cca423e9154ccee972188662c6cb1741e69ed323391ea7513d"
+  },
+  {
+   "id": "pm25-monthly-2022-10",
+   "data_checksum": "1220afc9fc94a46b11675bd7b75edb3f46f6d3345bf81898c908b6e9be0f4b9e517c"
+  },
+  {
+   "id": "pm25-monthly-2022-11",
+   "data_checksum": "122029bf756386af37007b465bbd3747e93a14299a0a7ea368c68afa9d6a49cf8e78"
+  },
+  {
+   "id": "pm25-monthly-2022-12",
+   "data_checksum": "1220f9d4a3793d735c6ad56af01e7e9d39758b5464678d488518ab08e4f8e2a2d844"
+  }
+ ],
+ "classes": [
+  {
+   "value": 1,
+   "description": "under 5",
+   "color": "#f2f0f7"
+  },
+  {
+   "value": 2,
+   "description": "5 to 10",
+   "color": "#cbc9e2"
+  },
+  {
+   "value": 3,
+   "description": "10 to 20",
+   "color": "#9e9ac8"
+  },
+  {
+   "value": 4,
+   "description": "20 to 40",
+   "color": "#756bb1"
+  },
+  {
+   "value": 5,
+   "description": "40 to 80",
+   "color": "#54278f"
+  },
+  {
+   "value": 6,
+   "description": "over 80",
+   "color": "#2d004b"
+  }
+ ],
+ "class_pixels": {
+  "1": 21136774,
+  "2": 17237618,
+  "3": 7593372,
+  "4": 4003561,
+  "5": 3749324,
+  "6": 726709
+ },
+ "valid_pixels": 54447358,
+ "size": 5981838,
+ "checksum": "122092bbd018f5bb6393be02d5ccc8c7cfb2d6156597aa59af5d6cdab27f9256513e",
+ "shape": [
+  11125,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  18809623.920416173
+ ],
+ "overviews": 5
+}

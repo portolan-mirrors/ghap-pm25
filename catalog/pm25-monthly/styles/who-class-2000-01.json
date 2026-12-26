@@ -1,0 +1,57 @@
+{
+ "version": 8,
+ "name": "PM2.5 in WHO guideline classes, January 2000",
+ "metadata": {
+  "portolan:description": "PM2.5 for January 2000 in the eight WHO-guideline classes over Esri World Light Gray. Zooms 0 to 6 draw the collection's 2.4 km overview; from zoom 7 the item's full-resolution class picture. Colours come from the COGs' own palettes; no data is transparent. Needs maplibre-cog-protocol for cog:// sources."
+ },
+ "sources": {
+  "basemap": {
+   "type": "raster",
+   "tileSize": 256,
+   "attribution": "Esri, HERE, Garmin, (c) OpenStreetMap contributors",
+   "tiles": [
+    "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+   ]
+  },
+  "overview": {
+   "type": "raster",
+   "tileSize": 256,
+   "url": "cog://https://data.source.coop/portolan-mirrors/ghap-pm25/pm25-monthly/overview.tif",
+   "maxzoom": 6,
+   "attribution": "Wei et al. (2023), GlobalHighPM2.5, CC BY 4.0"
+  },
+  "full": {
+   "type": "raster",
+   "tileSize": 256,
+   "url": "cog://https://data.source.coop/portolan-mirrors/ghap-pm25/pm25-monthly/2000/pm25-monthly-2000-01/who-class.tif",
+   "attribution": "Wei et al. (2023), GlobalHighPM2.5, CC BY 4.0"
+  }
+ },
+ "layers": [
+  {
+   "id": "basemap",
+   "type": "raster",
+   "source": "basemap"
+  },
+  {
+   "id": "overview",
+   "type": "raster",
+   "source": "overview",
+   "maxzoom": 7,
+   "paint": {
+    "raster-resampling": "nearest",
+    "raster-opacity": 0.85
+   }
+  },
+  {
+   "id": "full",
+   "type": "raster",
+   "source": "full",
+   "minzoom": 7,
+   "paint": {
+    "raster-resampling": "nearest",
+    "raster-opacity": 0.85
+   }
+  }
+ ]
+}

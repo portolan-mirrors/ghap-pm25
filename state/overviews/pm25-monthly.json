@@ -1,0 +1,19 @@
+{
+ "collection": "pm25-monthly",
+ "item": "pm25-monthly-2022-12",
+ "size": 5314322,
+ "checksum": "12201371c46736ec0deddb3e141d0f7d145eb0bb1fb7f4b18a0be0beb0bba95e905d",
+ "shape": [
+  11125,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  18809623.920416173
+ ],
+ "overviews": 5
+}

@@ -1,0 +1,109 @@
+# GlobalHighPM2.5 annual mean PM2.5, 1 km (yearly)
+
+[Open in data browser](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/ghap-pm25/pm25-yearly/collection.json) · [Source repository](https://github.com/portolan-mirrors/ghap-pm25) · [Report a problem](https://github.com/portolan-mirrors/ghap-pm25/issues) · [Hosting repository](https://source.coop/portolan-mirrors/ghap-pm25)
+
+How much fine particulate matter people breathe near the ground, as the annual mean of each year from 2000 to 2022, on a 0.01 degree grid (about 1.1 km at the equator) covering all land except Antarctica. Jing Wei (Peking University) and co-authors estimate it by machine learning from ground monitors, satellite aerosol products, reanalysis and model simulations, with no gaps ([Wei et al. 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10724144/)). The collection holds 23 items, one per year, in 3 decade groups. The land pixel mean was 14.4 µg/m³ in 2000 and 11.5 µg/m³ in 2022; the table below gives every year.
+
+## Suggested uses
+
+- Population exposure and health-burden studies, as the paper itself does with this dataset ([Wei et al. 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10724144/)).
+- Comparing places and years against the WHO 2021 guideline levels.
+
+Not suited to: regulatory compliance at a site, street-scale (sub-kilometre) contrasts, or single pollution episodes (use the upstream daily grids).
+
+## Groups
+
+| Group | Items | Period |
+|---|---|---|
+| [2000s](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/ghap-pm25/pm25-yearly/2000s/catalog.json) | 10 | 2000 to 2009 |
+| [2010s](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/ghap-pm25/pm25-yearly/2010s/catalog.json) | 10 | 2010 to 2019 |
+| [2020s](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/ghap-pm25/pm25-yearly/2020s/catalog.json) | 3 | 2020 to 2022 |
+
+## Each item
+
+| Asset | What it is |
+|---|---|
+| `data` (`pm25.tif`) | One uint16 band, PM2.5 in tenths of a µg/m³ (scale 0.1), 65535 = no data, EPSG:4326, 36000 x 18000 pixels, the NetCDF's stored values (see Licence and provenance for the pixel check). |
+| `who-class` (`who-class.tif`) | The same grid in the eight classes below, paletted, Web Mercator 611 m pixels, for maps at full resolution. |
+| `source` | The upstream NetCDF on Zenodo, with its size and md5. |
+
+## Change in annual mean PM2.5
+
+The collection asset `change` (`change.tif`, style `styles/change.json`) maps the 2022 annual mean minus 2000 annual mean, from the items' `pm25.tif` averaged onto a 2.4 km Web Mercator grid, as an RGBA picture (`tools/make_change.py`). Shares count 2.4 km pixels, not area:
+
+| Class | µg/m³ | Colour | Share of land pixels |
+|---|---|---|---|
+| 1 | fell by more than 20 | `#053061` | 0.5% |
+| 2 | fell by 10 to 20 | `#2166ac` | 6.2% |
+| 3 | fell by 5 to 10 | `#4393c3` | 33.1% |
+| 4 | fell by 2 to 5 | `#92c5de` | 39.2% |
+| 5 | changed by less than 2 | `#f7f7f7` | 13.0% |
+| 6 | rose by 2 to 5 | `#f4a582` | 3.5% |
+| 7 | rose by 5 to 10 | `#d6604d` | 3.0% |
+| 8 | rose by 10 to 20 | `#b2182b` | 1.5% |
+| 9 | rose by more than 20 | `#67001f` | 0.1% |
+
+## WHO guideline classes
+
+| Class | PM2.5 (µg/m³) | Meaning | Colour |
+|---|---|---|---|
+| 1 | 0 to 5 | meets the WHO air quality guideline (AQG 5) | `#1a9641` |
+| 2 | 5 to 10 | meets WHO interim target 4 (IT-4 10) | `#a6d96a` |
+| 3 | 10 to 15 | meets WHO interim target 3 (IT-3 15) | `#ffffbf` |
+| 4 | 15 to 25 | meets WHO interim target 2 (IT-2 25) | `#fdae61` |
+| 5 | 25 to 35 | meets WHO interim target 1 (IT-1 35) | `#f46d43` |
+| 6 | 35 to 50 | above WHO interim target 1 | `#d73027` |
+| 7 | 50 to 75 | above WHO interim target 1 | `#a50026` |
+| 8 | over 75 | above WHO interim target 1 | `#54002a` |
+
+## Measured per period
+
+Pixel statistics over land, from the COGs' embedded statistics and the class counts made at conversion (unweighted pixels, not area):
+
+| Period | Land pixel mean (µg/m³) | Max (µg/m³) | Pixels at or below 5 µg/m³ |
+|---|---|---|---|
+| 2000 | 14.4 | 158.5 | 0.5% |
+| 2001 | 13.0 | 136.5 | 6.4% |
+| 2002 | 13.1 | 152.6 | 4.9% |
+| 2003 | 14.9 | 141.9 | 16.2% |
+| 2004 | 14.7 | 158.1 | 22.9% |
+| 2005 | 15.1 | 149.1 | 21.5% |
+| 2006 | 14.8 | 155.2 | 18.2% |
+| 2007 | 15.0 | 158.4 | 21.5% |
+| 2008 | 15.3 | 149.9 | 20.8% |
+| 2009 | 14.7 | 151.5 | 17.1% |
+| 2010 | 15.4 | 136.7 | 19.9% |
+| 2011 | 15.1 | 140.7 | 17.1% |
+| 2012 | 15.0 | 142.4 | 17.4% |
+| 2013 | 14.2 | 155.2 | 19.9% |
+| 2014 | 14.3 | 148.4 | 15.5% |
+| 2015 | 14.3 | 160.8 | 14.5% |
+| 2016 | 14.3 | 166.9 | 22.1% |
+| 2017 | 13.3 | 162.7 | 21.8% |
+| 2018 | 13.2 | 136.6 | 26.3% |
+| 2019 | 12.7 | 150.6 | 26.1% |
+| 2020 | 11.5 | 150.8 | 28.2% |
+| 2021 | 11.9 | 151.3 | 26.0% |
+| 2022 | 11.5 | 141.3 | 32.7% |
+
+## Quickstart
+
+See [AGENTS.md](AGENTS.md) for recipes that read the published COGs with rasterio and the item index with DuckDB.
+
+## Accuracy
+
+The Zenodo record reports cross-validation coefficients of determination (CV-R²) of 0.91, 0.97 and 0.98 and root-mean-square errors of 9.20, 4.15 and 2.77 µg/m³ for the daily, monthly and annual estimates ([record 21975240](https://zenodo.org/records/21975240)).
+
+## Known limitations
+
+- **Modelled, not measured.** Each pixel is a machine-learning estimate from ground measurements, satellite products, reanalysis and model simulations ([record](https://zenodo.org/records/21975240)). The error figures above are global cross-validation statistics; the upstream publishes no per-pixel uncertainty layer, so error in a region with few monitors is not quantified here.
+- **Grid placement and units.** Cells are placed by their upper-left corner as the publisher's converter does, which may differ by half a cell from the NetCDF's "center" label; values are uint16 tenths of a µg/m³. Details in the [root agent guide](../AGENTS.md#quirks).
+- **Times are UTC.** The record notes that "the data are recorded in UTC time".
+- **WHO classes are for display.** The class pictures use the WHO 2021 *annual-mean* guideline and interim targets ([WHO 2021](https://www.who.int/publications/i/item/9789240034228)). WHO sets no monthly guideline, so on the monthly maps the classes only make months comparable; they are not a compliance test. The 50 and 75 µg/m³ breaks are this mirror's, not WHO levels.
+- **Pixel shares are not area shares.** `ghap:aqg_pixel_percent` counts 0.01 degree pixels, which shrink towards the poles, so high latitudes weigh more than their area.
+- **Not for site compliance.** A 1 km modelled mean is not a regulatory monitor reading.
+- **Early years read higher in remote regions.** Land pixels at or below 5 µg/m³ go from 0.5% in 2000 to 32.7% in 2022 (annual means). Most of the change is in sparsely monitored land north of 50° N: counted at full resolution (`tools/regional.py`), 0.6% of the land pixels there are at or below 5 µg/m³ in 2000 and 71.2% in 2022. Part of that trend may come from the model and its inputs rather than the air, so treat long-term trends in remote regions with care.
+
+## Licence and provenance
+
+CC BY 4.0 ([Zenodo record](https://zenodo.org/records/21975240)). Converted from the files named in each item's `source` asset by `tools/convert.py` in the [source repository](https://github.com/portolan-mirrors/ghap-pm25). `tools/verify_lossless.py` compared every pixel of 23 of these 23 data COGs with their NetCDF; 23 are identical.

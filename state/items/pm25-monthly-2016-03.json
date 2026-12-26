@@ -1,0 +1,74 @@
+{
+ "format": 2,
+ "id": "pm25-monthly-2016-03",
+ "collection": "pm25-monthly",
+ "product": "M1K",
+ "year": 2016,
+ "month": 3,
+ "source": {
+  "key": "GHAP_PM2.5_M1K_201603_V2.nc",
+  "size": 88592073,
+  "md5": "dd4a19064a2fbcb9f10a169e8b53355c",
+  "record": "21862242",
+  "doi": "10.5281/zenodo.21862242",
+  "url": "https://zenodo.org/api/records/21862242/files/GHAP_PM2.5_M1K_201603_V2.nc/content"
+ },
+ "data": {
+  "size": 117830501,
+  "checksum": "1220bcf37709f6d7d60d7ef9bb673d9fd549ee8d49ce8969c9394233ae6e9fb26134",
+  "stats_raw": {
+   "minimum": 8.0,
+   "maximum": 2797.0,
+   "mean": 170.2046,
+   "stddev": 232.8697,
+   "valid_percent": 23.55
+  },
+  "shape": [
+   18000,
+   36000
+  ],
+  "transform": [
+   0.01,
+   0.0,
+   -180.0,
+   0.0,
+   -0.01,
+   90.0
+  ],
+  "overviews": 7
+ },
+ "visual": {
+  "size": 21402726,
+  "checksum": "1220a8153c76523a7096674c9d10af3a8c3316407eb53568f3f04fe7659c13c85018",
+  "shape": [
+   44494,
+   65536
+  ],
+  "transform": [
+   611.49622628141,
+   0.0,
+   -20037508.342789244,
+   0.0,
+   -611.49622628141,
+   18807789.43173733
+  ],
+  "overviews": 7
+ },
+ "class_pixels": {
+  "1": 54274154,
+  "2": 43925751,
+  "3": 13726632,
+  "4": 9278121,
+  "5": 6731897,
+  "6": 8348137,
+  "7": 11039411,
+  "8": 5253701
+ },
+ "valid_pixels": 152577804,
+ "valid_bbox": [
+  -180.0,
+  -59.48,
+  180.0,
+  83.63
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "pm25-yearly-2000": {
+  "data_checksum": "12203cfdaa74effd221aa2c4ff79ea21256308d0f9ab7ec4726e864fb162988b53e5",
+  "north_clean_percent": 0.6
+ },
+ "pm25-yearly-2022": {
+  "data_checksum": "1220b319615b6c75d954d5c1b152951b2d24bf75e30a33f89752e2b42c74ebba8f5b",
+  "north_clean_percent": 71.2
+ }
+}

@@ -1,39 +1,103 @@
 {
-  "type": "Catalog",
-  "stac_version": "1.1.0",
-  "stac_extensions": [
-    "https://schemas.portolan-sdi.org/portolan/v0.2.0/schema.json"
-  ],
-  "id": "example-catalog",
-  "title": "Example Catalog",
-  "description": "TODO(setup): one or two sentences saying what this catalog holds, who produced the data, and who it is for. A person and an agent both read this first.",
-  "links": [
-    {
-      "rel": "root",
-      "href": "./catalog.json",
-      "type": "application/json"
-    },
-    {
-      "rel": "describedby",
-      "href": "./README.md",
-      "type": "text/markdown",
-      "title": "Catalog README"
-    },
-    {
-      "rel": "agents",
-      "href": "./AGENTS.md",
-      "type": "text/markdown",
-      "title": "Catalog agent guide"
-    },
-    {
-      "rel": "vcs",
-      "href": "https://github.com/TODO(setup)",
-      "title": "Source repository"
-    },
-    {
-      "rel": "issues",
-      "href": "https://github.com/TODO(setup)/issues",
-      "title": "Issue tracker"
-    }
-  ]
+ "type": "Catalog",
+ "stac_version": "1.1.0",
+ "stac_extensions": [
+  "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json"
+ ],
+ "id": "ghap-pm25",
+ "title": "GlobalHighPM2.5 (GHAP): 1 km ground-level PM2.5 over global land",
+ "description": "A Portolan mirror of GlobalHighPM2.5, the PM2.5 product of Wei et al.'s GlobalHighAirPollutants (GHAP) series: gap-free ground-level fine particulate matter over all land at 0.01 degree (about 1 km), as yearly and monthly means for 2000-2022, converted from the Zenodo NetCDF to COGs that keep the stored values, each with a picture in the WHO 2021 guideline classes. CC BY 4.0. Read the [agent guide](AGENTS.md) before you script reads.",
+ "updated": "2026-08-17T09:55:45Z",
+ "ghap:zenodo_main_record": "21975240",
+ "links": [
+  {
+   "rel": "root",
+   "href": "./catalog.json",
+   "type": "application/json",
+   "title": "GlobalHighPM2.5 (GHAP): 1 km ground-level PM2.5 over global land"
+  },
+  {
+   "rel": "self",
+   "href": "https://data.source.coop/portolan-mirrors/ghap-pm25/catalog.json",
+   "type": "application/json"
+  },
+  {
+   "rel": "describedby",
+   "href": "./README.md",
+   "type": "text/markdown",
+   "title": "Catalog README"
+  },
+  {
+   "rel": "agents",
+   "href": "./AGENTS.md",
+   "type": "text/markdown",
+   "title": "Catalog agent guide"
+  },
+  {
+   "rel": "license",
+   "href": "https://creativecommons.org/licenses/by/4.0/",
+   "type": "text/html",
+   "title": "Creative Commons Attribution 4.0 International (CC BY 4.0)"
+  },
+  {
+   "rel": "via",
+   "href": "https://zenodo.org/records/21975240",
+   "type": "text/html",
+   "title": "Zenodo record 21975240: GlobalHighPM2.5 (yearly files and links to each year's record)"
+  },
+  {
+   "rel": "cite-as",
+   "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10724144/",
+   "type": "text/html",
+   "title": "Wei et al. (2023), Nature Communications 14, 8349, doi:10.1038/s41467-023-43862-3 (PubMed Central copy)"
+  },
+  {
+   "rel": "related",
+   "href": "https://weijing-rs.github.io/product.html",
+   "type": "text/html",
+   "title": "The GHAP products page (all pollutants)"
+  },
+  {
+   "rel": "child",
+   "href": "./pm25-yearly/collection.json",
+   "type": "application/json",
+   "title": "GlobalHighPM2.5 annual mean PM2.5, 1 km (yearly)"
+  },
+  {
+   "rel": "child",
+   "href": "./pm25-monthly/collection.json",
+   "type": "application/json",
+   "title": "GlobalHighPM2.5 monthly mean PM2.5, 1 km (monthly)"
+  },
+  {
+   "rel": "alternate",
+   "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/ghap-pm25/catalog.json",
+   "type": "text/html",
+   "title": "Open in the Portolan data browser"
+  },
+  {
+   "rel": "vcs",
+   "href": "https://github.com/portolan-mirrors/ghap-pm25",
+   "type": "text/html",
+   "title": "Source repository"
+  },
+  {
+   "rel": "issues",
+   "href": "https://github.com/portolan-mirrors/ghap-pm25/issues",
+   "type": "text/html",
+   "title": "Report a problem with this mirror"
+  },
+  {
+   "rel": "about",
+   "href": "https://source.coop/portolan-mirrors/ghap-pm25",
+   "type": "text/html",
+   "title": "Hosting page on Source Cooperative"
+  },
+  {
+   "rel": "icon",
+   "href": "./_assets/icon.png",
+   "type": "image/png",
+   "title": "Catalog icon (the eight WHO-class colours; not a publisher logo)"
+  }
+ ]
 }

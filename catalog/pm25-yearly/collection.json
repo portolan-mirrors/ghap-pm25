@@ -1,0 +1,427 @@
+{
+ "type": "Collection",
+ "stac_version": "1.1.0",
+ "stac_extensions": [
+  "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+  "https://stac-extensions.github.io/item-assets/v1.0.0/schema.json",
+  "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+  "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/classification/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/scientific/v1.0.0/schema.json"
+ ],
+ "id": "pm25-yearly",
+ "title": "GlobalHighPM2.5 annual mean PM2.5, 1 km (yearly)",
+ "description": "Annual mean ground-level PM2.5 from GlobalHighPM2.5 (Wei et al., 2023) at 0.01 degree (about 1 km) over all land except Antarctica, 2000 to 2022: one item per year, each with the uint16 COG (tenths of a µg/m³) and a full-resolution picture in WHO 2021 guideline classes. Grouped by decade. Read the [agent guide](AGENTS.md) before you script reads.",
+ "keywords": [
+  "PM2.5",
+  "fine particulate matter",
+  "air pollution",
+  "air quality",
+  "GHAP",
+  "GlobalHighAirPollutants",
+  "WHO air quality guidelines",
+  "exposure",
+  "1 km",
+  "global",
+  "yearly"
+ ],
+ "license": "CC-BY-4.0",
+ "providers": [
+  {
+   "name": "Jing Wei (Peking University) and co-authors, GlobalHighAirPollutants (GHAP)",
+   "roles": [
+    "producer",
+    "licensor"
+   ],
+   "url": "https://weijing-rs.github.io/product.html",
+   "description": "Wei, Li, Lyapustin, Wang, Dubovik, Schwartz, Sun, Li, Liu and Zhu made GlobalHighPM2.5 by machine learning from ground measurements, satellite products, reanalysis and model simulations, and publish it on Zenodo under CC BY 4.0."
+  },
+  {
+   "name": "Portolan Mirrors",
+   "roles": [
+    "host"
+   ],
+   "url": "https://source.coop/portolan-mirrors/ghap-pm25",
+   "email": "nissim@radiant.earth",
+   "description": "Converts the NetCDF files to COGs and hosts them on Source Cooperative with the STAC metadata, WHO-class pictures and documentation."
+  }
+ ],
+ "contacts": [
+  {
+   "name": "Portolan Mirrors",
+   "organization": "Portolan Mirrors",
+   "roles": [
+    "maintainer"
+   ],
+   "emails": [
+    {
+     "value": "nissim@radiant.earth"
+    }
+   ]
+  }
+ ],
+ "extent": {
+  "spatial": {
+   "bbox": [
+    [
+     -180.0,
+     -59.48,
+     180.0,
+     83.63
+    ]
+   ]
+  },
+  "temporal": {
+   "interval": [
+    [
+     "2000-01-01T00:00:00Z",
+     "2022-12-31T23:59:59Z"
+    ]
+   ]
+  }
+ },
+ "updated": "2026-08-17T09:55:45Z",
+ "sci:citation": "Wei, J., Li, Z., Lyapustin, A., Wang, J., Dubovik, O., Schwartz, J., Sun, L., Li, C., Liu, S., and Zhu, T. (2023). First close insight into global daily gapless 1 km PM2.5 pollution, variability, and health impact. Nature Communications 14, 8349. https://doi.org/10.1038/s41467-023-43862-3",
+ "sci:doi": "10.1038/s41467-023-43862-3",
+ "summaries": {
+  "gsd": [
+   1113
+  ],
+  "proj:code": [
+   "EPSG:4326"
+  ]
+ },
+ "item_assets": {
+  "data": {
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+   "roles": [
+    "data"
+   ],
+   "title": "PM2.5, 1 km (uint16 COG)",
+   "data_type": "uint16",
+   "nodata": 65535
+  },
+  "who-class": {
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+   "roles": [
+    "visual"
+   ],
+   "title": "PM2.5 in WHO guideline classes (paletted COG, EPSG:3857)",
+   "data_type": "uint8",
+   "nodata": 0,
+   "classification:classes": [
+    {
+     "value": 1,
+     "name": "aqg",
+     "title": "0 to 5 µg/m³",
+     "description": "0 to 5 µg/m³: meets the WHO air quality guideline (AQG 5)",
+     "color_hint": "1A9641"
+    },
+    {
+     "value": 2,
+     "name": "it4",
+     "title": "5 to 10 µg/m³",
+     "description": "5 to 10 µg/m³: meets WHO interim target 4 (IT-4 10)",
+     "color_hint": "A6D96A"
+    },
+    {
+     "value": 3,
+     "name": "it3",
+     "title": "10 to 15 µg/m³",
+     "description": "10 to 15 µg/m³: meets WHO interim target 3 (IT-3 15)",
+     "color_hint": "FFFFBF"
+    },
+    {
+     "value": 4,
+     "name": "it2",
+     "title": "15 to 25 µg/m³",
+     "description": "15 to 25 µg/m³: meets WHO interim target 2 (IT-2 25)",
+     "color_hint": "FDAE61"
+    },
+    {
+     "value": 5,
+     "name": "it1",
+     "title": "25 to 35 µg/m³",
+     "description": "25 to 35 µg/m³: meets WHO interim target 1 (IT-1 35)",
+     "color_hint": "F46D43"
+    },
+    {
+     "value": 6,
+     "name": "above-it1-35-50",
+     "title": "35 to 50 µg/m³",
+     "description": "35 to 50 µg/m³: above WHO interim target 1",
+     "color_hint": "D73027"
+    },
+    {
+     "value": 7,
+     "name": "above-it1-50-75",
+     "title": "50 to 75 µg/m³",
+     "description": "50 to 75 µg/m³: above WHO interim target 1",
+     "color_hint": "A50026"
+    },
+    {
+     "value": 8,
+     "name": "above-it1-75",
+     "title": "over 75 µg/m³",
+     "description": "over 75 µg/m³: above WHO interim target 1",
+     "color_hint": "54002A"
+    }
+   ]
+  },
+  "source": {
+   "type": "application/x-netcdf",
+   "roles": [
+    "source"
+   ],
+   "title": "Upstream NetCDF"
+  }
+ },
+ "links": [
+  {
+   "rel": "root",
+   "href": "../catalog.json",
+   "type": "application/json",
+   "title": "GlobalHighPM2.5 (GHAP): 1 km ground-level PM2.5 over global land"
+  },
+  {
+   "rel": "parent",
+   "href": "../catalog.json",
+   "type": "application/json",
+   "title": "GlobalHighPM2.5 (GHAP): 1 km ground-level PM2.5 over global land"
+  },
+  {
+   "rel": "self",
+   "href": "https://data.source.coop/portolan-mirrors/ghap-pm25/pm25-yearly/collection.json",
+   "type": "application/json"
+  },
+  {
+   "rel": "describedby",
+   "href": "./README.md",
+   "type": "text/markdown",
+   "title": "Collection README"
+  },
+  {
+   "rel": "agents",
+   "href": "./AGENTS.md",
+   "type": "text/markdown",
+   "title": "Collection agent guide"
+  },
+  {
+   "rel": "license",
+   "href": "https://creativecommons.org/licenses/by/4.0/",
+   "type": "text/html",
+   "title": "Creative Commons Attribution 4.0 International (CC BY 4.0)"
+  },
+  {
+   "rel": "via",
+   "href": "https://zenodo.org/records/21975240",
+   "type": "text/html",
+   "title": "Zenodo record 21975240"
+  },
+  {
+   "rel": "cite-as",
+   "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10724144/",
+   "type": "text/html",
+   "title": "Wei et al. (2023), Nature Communications 14, 8349, doi:10.1038/s41467-023-43862-3 (PubMed Central copy)"
+  },
+  {
+   "rel": "related",
+   "href": "https://weijing-rs.github.io/product.html",
+   "type": "text/html",
+   "title": "The GHAP products page (all pollutants)"
+  },
+  {
+   "rel": "alternate",
+   "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/ghap-pm25/pm25-yearly/collection.json",
+   "type": "text/html",
+   "title": "Open in the Portolan data browser"
+  },
+  {
+   "rel": "vcs",
+   "href": "https://github.com/portolan-mirrors/ghap-pm25",
+   "type": "text/html",
+   "title": "Source repository"
+  },
+  {
+   "rel": "issues",
+   "href": "https://github.com/portolan-mirrors/ghap-pm25/issues",
+   "type": "text/html",
+   "title": "Report a problem with this mirror"
+  },
+  {
+   "rel": "about",
+   "href": "https://source.coop/portolan-mirrors/ghap-pm25",
+   "type": "text/html",
+   "title": "Hosting page on Source Cooperative"
+  },
+  {
+   "rel": "child",
+   "href": "./2000s/catalog.json",
+   "type": "application/json",
+   "title": "PM2.5 annual means, 2000-2009"
+  },
+  {
+   "rel": "child",
+   "href": "./2010s/catalog.json",
+   "type": "application/json",
+   "title": "PM2.5 annual means, 2010-2019"
+  },
+  {
+   "rel": "child",
+   "href": "./2020s/catalog.json",
+   "type": "application/json",
+   "title": "PM2.5 annual means, 2020-2022"
+  }
+ ],
+ "assets": {
+  "items": {
+   "href": "./items.parquet",
+   "type": "application/vnd.apache.parquet",
+   "roles": [
+    "collection-mirror"
+   ],
+   "title": "Item index (stac-geoparquet)",
+   "description": "Every item of this collection, one row per year, with absolute asset hrefs.",
+   "file:size": 47621,
+   "file:checksum": "1220dc6d04714df2fa76ff62fd88e5a9ecdd47c55574d62eefe8a1b309f0b517d455"
+  },
+  "overview": {
+   "href": "./overview.tif",
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+   "roles": [
+    "overview",
+    "visual"
+   ],
+   "title": "WHO-class overview, 2022 (newest period), 2.4 km",
+   "description": "The 2022 class picture on the zoom-6 Web Mercator grid (2.4 km), MODE resampling, as 8-bit RGBA in the class colours (alpha 0 where there is no data). For the whole-world view; items carry full resolution.",
+   "file:size": 4776914,
+   "file:checksum": "1220c73fefddff528b8373e43cff3189e995ab6d8cb84c10a732e407bbb06edb8f72",
+   "proj:code": "EPSG:3857",
+   "proj:shape": [
+    11125,
+    16384
+   ],
+   "proj:transform": [
+    2445.98490512564,
+    0.0,
+    -20037508.342789244,
+    0.0,
+    -2445.98490512564,
+    18809623.920416173
+   ],
+   "data_type": "uint8",
+   "bands": [
+    {
+     "name": "red",
+     "data_type": "uint8"
+    },
+    {
+     "name": "green",
+     "data_type": "uint8"
+    },
+    {
+     "name": "blue",
+     "data_type": "uint8"
+    },
+    {
+     "name": "alpha",
+     "data_type": "uint8",
+     "description": "255 where PM2.5 has a value, 0 elsewhere"
+    }
+   ],
+   "start_datetime": "2022-01-01T00:00:00Z",
+   "end_datetime": "2022-12-31T23:59:59Z"
+  },
+  "change": {
+   "href": "./change.tif",
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+   "roles": [
+    "visual"
+   ],
+   "title": "Change in annual mean PM2.5, 2022 annual mean minus 2000 annual mean (2.4 km)",
+   "description": "Change in annual mean PM2.5: 2022 annual mean minus 2000 annual mean. Each input pm25.tif averaged onto the zoom-6 Web Mercator grid (2.4 km), then classed and written as 8-bit RGBA in the class colours (alpha 0 where any input has no data). Classes: #053061 fell by more than 20 µg/m³; #2166ac fell by 10 to 20 µg/m³; #4393c3 fell by 5 to 10 µg/m³; #92c5de fell by 2 to 5 µg/m³; #f7f7f7 changed by less than 2 µg/m³; #f4a582 rose by 2 to 5 µg/m³; #d6604d rose by 5 to 10 µg/m³; #b2182b rose by 10 to 20 µg/m³; #67001f rose by more than 20 µg/m³. A picture, not data: read the items' pm25.tif for values. Inputs: pm25-yearly-2000, pm25-yearly-2022.",
+   "file:size": 7724745,
+   "file:checksum": "1220f09f4bc00a3c75f0bd8398fc39c58d1a94a07944fdf9fa9d9c613bb77c1a2e85",
+   "proj:code": "EPSG:3857",
+   "proj:shape": [
+    11125,
+    16384
+   ],
+   "proj:transform": [
+    2445.98490512564,
+    0.0,
+    -20037508.342789244,
+    0.0,
+    -2445.98490512564,
+    18809623.920416173
+   ],
+   "data_type": "uint8",
+   "bands": [
+    {
+     "name": "red",
+     "data_type": "uint8"
+    },
+    {
+     "name": "green",
+     "data_type": "uint8"
+    },
+    {
+     "name": "blue",
+     "data_type": "uint8"
+    },
+    {
+     "name": "alpha",
+     "data_type": "uint8",
+     "description": "255 where every input has a value, 0 elsewhere"
+    }
+   ],
+   "start_datetime": "2000-01-01T00:00:00Z",
+   "end_datetime": "2022-12-31T23:59:59Z"
+  },
+  "thumbnail": {
+   "href": "./thumbnail.png",
+   "type": "image/png",
+   "roles": [
+    "thumbnail"
+   ],
+   "title": "PM2.5 in WHO guideline classes, 2022",
+   "description": "The overview over Esri World Light Gray, 1024 x 683 px, about 60 S to 84 N, made by tools/make_overview.py.",
+   "file:size": 166247,
+   "file:checksum": "12204bbfd2e61ac74fe64d214fdf13614485f276ae73b9fe008152893eaacd0099f5"
+  },
+  "style-who-class-2022": {
+   "href": "./styles/who-class-2022.json",
+   "type": "application/vnd.mapbox.style+json",
+   "roles": [
+    "style",
+    "default"
+   ],
+   "title": "PM2.5 in WHO guideline classes, 2022 (newest period)",
+   "description": "PM2.5 for 2022 in the eight WHO-guideline classes over Esri World Light Gray. Zooms 0 to 6 draw the collection's 2.4 km overview; from zoom 7 the item's full-resolution class picture. Colours come from the COGs' own palettes; no data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
+   "file:size": 1614,
+   "file:checksum": "12203ad01de1d5383a5e012574d8c73bb3530a74660743c5abda6f3c3e8ac84ba0d9"
+  },
+  "style-who-class-2000": {
+   "href": "./styles/who-class-2000.json",
+   "type": "application/vnd.mapbox.style+json",
+   "roles": [
+    "style"
+   ],
+   "title": "PM2.5 in WHO guideline classes, 2000 (first period)",
+   "description": "PM2.5 for 2000 in the eight WHO-guideline classes over Esri World Light Gray. Zooms 0 to 6 draw the collection's 2.4 km overview; from zoom 7 the item's full-resolution class picture. Colours come from the COGs' own palettes; no data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
+   "file:size": 1614,
+   "file:checksum": "12205c117ff6a8c0dffda004815d54a7b2d22c90146e0633a2a5e4b0634f3bd9f13a"
+  },
+  "style-change": {
+   "href": "./styles/change.json",
+   "type": "application/vnd.mapbox.style+json",
+   "roles": [
+    "style"
+   ],
+   "title": "Change in annual mean PM2.5 (2022 annual mean minus 2000 annual mean)",
+   "description": "Change in annual mean PM2.5: 2022 annual mean minus 2000 annual mean, from the items' pm25.tif averaged onto the zoom-6 Web Mercator grid (2.4 km), over Esri World Light Gray. Classes: #053061 fell by more than 20 µg/m³; #2166ac fell by 10 to 20 µg/m³; #4393c3 fell by 5 to 10 µg/m³; #92c5de fell by 2 to 5 µg/m³; #f7f7f7 changed by less than 2 µg/m³; #f4a582 rose by 2 to 5 µg/m³; #d6604d rose by 5 to 10 µg/m³; #b2182b rose by 10 to 20 µg/m³; #67001f rose by more than 20 µg/m³. Made by tools/make_change.py; no data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
+   "file:size": 1517,
+   "file:checksum": "1220ca09cb02a96b07755cbda5eef6f6382230b05b8a4d9d15d7f79042419b439f27"
+  }
+ }
+}

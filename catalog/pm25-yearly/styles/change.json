@@ -1,0 +1,40 @@
+{
+ "version": 8,
+ "name": "Change in annual mean PM2.5 (2022 annual mean minus 2000 annual mean)",
+ "metadata": {
+  "portolan:description": "Change in annual mean PM2.5: 2022 annual mean minus 2000 annual mean, from the items' pm25.tif averaged onto the zoom-6 Web Mercator grid (2.4 km), over Esri World Light Gray. Classes: #053061 fell by more than 20 µg/m³; #2166ac fell by 10 to 20 µg/m³; #4393c3 fell by 5 to 10 µg/m³; #92c5de fell by 2 to 5 µg/m³; #f7f7f7 changed by less than 2 µg/m³; #f4a582 rose by 2 to 5 µg/m³; #d6604d rose by 5 to 10 µg/m³; #b2182b rose by 10 to 20 µg/m³; #67001f rose by more than 20 µg/m³. Made by tools/make_change.py; no data is transparent. Needs maplibre-cog-protocol for cog:// sources."
+ },
+ "sources": {
+  "basemap": {
+   "type": "raster",
+   "tileSize": 256,
+   "attribution": "Esri, HERE, Garmin, (c) OpenStreetMap contributors",
+   "tiles": [
+    "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+   ]
+  },
+  "derived": {
+   "type": "raster",
+   "tileSize": 256,
+   "url": "cog://https://data.source.coop/portolan-mirrors/ghap-pm25/pm25-yearly/change.tif",
+   "maxzoom": 6,
+   "attribution": "Wei et al. (2023), GlobalHighPM2.5, CC BY 4.0"
+  }
+ },
+ "layers": [
+  {
+   "id": "basemap",
+   "type": "raster",
+   "source": "basemap"
+  },
+  {
+   "id": "derived",
+   "type": "raster",
+   "source": "derived",
+   "paint": {
+    "raster-resampling": "nearest",
+    "raster-opacity": 0.85
+   }
+  }
+ ]
+}
