@@ -354,9 +354,9 @@ def style(coll: str, st: dict, ov_rel: str | None, label: str) -> dict:
         "metadata": {"portolan:description": (
             f"PM2.5 for {label} in eight concentration bands over Esri World Light Gray. The "
             "band edges up to 35 µg/m³ are the WHO 2021 annual-mean reference levels (AQG 5, "
-            "interim targets 10, 15, 25, 35), shown as reference bands only: for a monthly "
-            "mean they mark how high the concentration is, not compliance with an annual "
-            "guideline. "
+            "interim targets 10, 15, 25, 35), shown as reference values only: a band says how "
+            "high the modelled concentration is, not whether a place complies with a guideline"
+            f"{'; WHO sets no monthly guideline at all' if st['month'] else ''}. "
             f"{how} Colours come from the COGs' own palettes; no data is transparent. Needs "
             "maplibre-cog-protocol for cog:// sources.")},
         "sources": sources,
