@@ -96,8 +96,10 @@ LIMITS = [
     "**Georeferencing.** The NetCDF `lat`/`lon` arrays are labelled \"center of grid cells\" "
     "yet start at exactly 90 and -180 and drift in float32 to -90.028 and 179.792. This mirror "
     f"places the grid as the publisher's own converter does ([nc2geotiff.py]({CODE_ZIP})): "
-    "upper-left corner (-180, 90), 0.01 degree cells. If the arrays were meant as centres, "
-    "every cell sits half a cell (0.005 degree, about 550 m) north-west of its true place.",
+    "upper-left corner (-180, 90), 0.01 degree cells. If the arrays were meant as centres "
+    "of a regular 0.01 degree grid, this places every cell half a cell (0.005 degree, about "
+    "550 m) south-east of its true place, and the correction is a shift north-west. The "
+    "float32 arrays themselves drift further from a regular grid.",
     "**Units.** Values are stored as uint16 tenths of a µg/m³ (scale 0.1, offset 0, fill "
     "65535), as upstream. GDAL and rasterio return the stored integers unless you apply the "
     "scale.",
@@ -153,7 +155,8 @@ def related(coll: str) -> str:
     other = "pm25-monthly" if coll == "pm25-yearly" else "pm25-yearly"
     return (f"[{other}](../{other}/README.md) holds the "
             f"{'monthly' if other == 'pm25-monthly' else 'annual'} means on the same grid; a "
-            "pixel's row and column are the same in both, so they join by position.")
+            "pixel's row and column are the same in both, so they join by position. "
+            + mask_note())
 
 
 # ---------------------------------------------------------------- root
@@ -162,7 +165,7 @@ def root_description(states: list[dict]) -> str:
     return (
         "A Portolan mirror of GlobalHighPM2.5, the PM2.5 product of Wei et al.'s "
         "GlobalHighAirPollutants (GHAP) series: gap-free ground-level fine particulate matter "
-        f"over all land at 0.01 degree (about 1 km), as yearly and monthly means for {years(states)}, "
+        f"over all land except Antarctica at 0.01 degree (about 1 km), as yearly and monthly means for {years(states)}, "
         "converted from the Zenodo NetCDF to COGs that keep the stored values, each with a "
         "picture in the WHO "
         "2021 guideline classes. CC BY 4.0. Read the [agent guide](AGENTS.md) before you "
@@ -182,7 +185,8 @@ def root_readme(collections: list, up: dict, queries: dict) -> str:
         nav("catalog.json"),
         "",
         "Fine particles (PM2.5) are the air pollutant most tied to premature death. "
-        "GlobalHighPM2.5 estimates their ground-level concentration everywhere on land, with "
+        "GlobalHighPM2.5 estimates their ground-level concentration everywhere on land except "
+        "Antarctica, with "
         "no gaps from clouds or missing monitors, by fusing ground measurements, satellite "
         "remote sensing, atmospheric reanalysis and model simulations with machine learning "
         f"([Zenodo record]({ZENODO_MAIN}); [Wei et al. 2023, Nature Communications]({PAPER})). "
@@ -286,6 +290,23 @@ def stats_table(cst: list[dict], every: int = 1) -> str:
         share = s["class_pixels"]["1"] / s["valid_pixels"] * 100
         rows.append(f"| {label(s)} | {ug(st['mean'])} | {ug(st['maximum'])} | {share:.1f}% |")
     return "\n".join(rows)
+
+
+def mask_note() -> str:
+    """How the yearly and monthly valid masks differ, from the item states."""
+    import json
+    counts: dict[str, set] = {"pm25-yearly": set(), "pm25-monthly": set()}
+    for p in (ghap.STATE / "items").glob("*.json"):
+        st = json.loads(p.read_text())
+        counts[st["collection"]].add(st["valid_pixels"])
+    if not all(counts.values()):
+        return ""
+    y, m = counts["pm25-yearly"], counts["pm25-monthly"]
+    if len(y) == 1 and m == y:
+        return "Both share one valid-pixel mask."
+    return (f"The masks differ: yearly items have {', '.join(f'{v:,}' for v in sorted(y))} "
+            f"valid pixels, monthly items {min(m):,} to {max(m):,}, so a pixel can hold a value "
+            "in one and 65535 in the other: mask 65535 in both rasters before a join.")
 
 
 def claim_checks(coll: str, cst: list[dict]) -> list[str]:
@@ -392,8 +413,9 @@ def collection_readme(coll: str, cst: list[dict], groups: dict, up: dict, querie
         "|---|---|",
         "| `data` (`pm25.tif`) | One uint16 band, PM2.5 in tenths of a µg/m³ (scale 0.1), 65535 "
         "= no data, EPSG:4326, 36000 x 18000 pixels, the NetCDF's stored values (see Licence and provenance for the pixel check). |",
-        "| `who-class` (`who-class.tif`) | The same grid in the eight classes below, paletted, "
-        "Web Mercator 611 m pixels, for maps at full resolution. |",
+        "| `who-class` (`who-class.tif`) | The data in the eight classes below, reprojected by "
+        "nearest neighbour to a 611 m Web Mercator grid, paletted, for maps at full resolution; "
+        "its pixel indices differ from `pm25.tif`'s. |",
         "| `source` | The upstream NetCDF on Zenodo, with its size and md5. |",
         "",
         *derived_md(dv),

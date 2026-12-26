@@ -312,38 +312,50 @@ def build_item(st: dict, up: dict, group_rel: str) -> dict:
 
 # ---------------------------------------------------------------- styles
 
-def style(coll: str, st: dict, ov_rel: str, label: str) -> dict:
+def style(coll: str, st: dict, ov_rel: str | None, label: str) -> dict:
+    """The WHO-class style for one period. With ov_rel (the collection overview,
+    made from this period) zooms 0 to OVERVIEW_ZOOM draw the overview; without
+    it the item's own picture, which carries its MODE overviews, draws every zoom."""
     item_rel = ghap.item_rel(st["product"], st["year"], st["month"]).as_posix()
     attribution = "Wei et al. (2023), GlobalHighPM2.5, CC BY 4.0"
     full_from = ghap.OVERVIEW_ZOOM + 1
+    basemap = {"type": "raster", "tileSize": 256,
+               "attribution": "Esri, HERE, Garmin, (c) OpenStreetMap contributors",
+               "tiles": ["https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/"
+                         "World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"]}
+    full = {"type": "raster", "tileSize": 256,
+            "url": "cog://" + public_url(f"{item_rel}/{ghap.VISUAL_NAME}"),
+            "attribution": attribution}
+    paint = {"raster-resampling": "nearest", "raster-opacity": 0.85}
+    if ov_rel:
+        how = (f"Zooms 0 to {ghap.OVERVIEW_ZOOM} draw the collection's 2.4 km overview (made "
+               f"from this period); from zoom {full_from} the item's full-resolution class "
+               "picture.")
+        sources = {"basemap": basemap,
+                   "overview": {"type": "raster", "tileSize": 256,
+                                "url": "cog://" + public_url(ov_rel),
+                                "maxzoom": ghap.OVERVIEW_ZOOM, "attribution": attribution},
+                   "full": full}
+        layers = [{"id": "basemap", "type": "raster", "source": "basemap"},
+                  {"id": "overview", "type": "raster", "source": "overview",
+                   "maxzoom": full_from, "paint": paint},
+                  {"id": "full", "type": "raster", "source": "full", "minzoom": full_from,
+                   "paint": paint}]
+    else:
+        how = ("Every zoom draws the item's own class picture (its MODE overviews at low "
+               "zoom, full resolution when zoomed in).")
+        sources = {"basemap": basemap, "full": full}
+        layers = [{"id": "basemap", "type": "raster", "source": "basemap"},
+                  {"id": "full", "type": "raster", "source": "full", "paint": paint}]
     return {
         "version": 8,
         "name": f"PM2.5 in WHO guideline classes, {label}",
         "metadata": {"portolan:description": (
             f"PM2.5 for {label} in the eight WHO-guideline classes over Esri World Light Gray. "
-            f"Zooms 0 to {ghap.OVERVIEW_ZOOM} draw the collection's 2.4 km overview; from zoom "
-            f"{full_from} the item's full-resolution class picture. Colours come from the COGs' "
-            "own palettes; no data is transparent. Needs maplibre-cog-protocol for cog:// "
-            "sources.")},
-        "sources": {
-            "basemap": {"type": "raster", "tileSize": 256,
-                        "attribution": "Esri, HERE, Garmin, (c) OpenStreetMap contributors",
-                        "tiles": ["https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/"
-                                  "World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"]},
-            "overview": {"type": "raster", "tileSize": 256,
-                         "url": "cog://" + public_url(ov_rel), "maxzoom": ghap.OVERVIEW_ZOOM,
-                         "attribution": attribution},
-            "full": {"type": "raster", "tileSize": 256,
-                     "url": "cog://" + public_url(f"{item_rel}/{ghap.VISUAL_NAME}"),
-                     "attribution": attribution},
-        },
-        "layers": [
-            {"id": "basemap", "type": "raster", "source": "basemap"},
-            {"id": "overview", "type": "raster", "source": "overview", "maxzoom": full_from,
-             "paint": {"raster-resampling": "nearest", "raster-opacity": 0.85}},
-            {"id": "full", "type": "raster", "source": "full", "minzoom": full_from,
-             "paint": {"raster-resampling": "nearest", "raster-opacity": 0.85}},
-        ],
+            f"{how} Colours come from the COGs' own palettes; no data is transparent. Needs "
+            "maplibre-cog-protocol for cog:// sources.")},
+        "sources": sources,
+        "layers": layers,
     }
 
 
@@ -491,7 +503,8 @@ def main() -> int:
                              ("oldest", oldest, ["style"])):
             label = period(s)[2]
             sname = f"who-class-{s['id'].split('-', 2)[2]}"
-            st_json = style(coll, s, f"{coll}/overview.tif", label)
+            st_json = style(coll, s, f"{coll}/overview.tif" if s["id"] == ov["item"] else None,
+                            label)
             dump(cdir / "styles" / f"{sname}.json", st_json)
             p = cdir / "styles" / f"{sname}.json"
             styles[f"style-{sname}"] = {

@@ -203,7 +203,10 @@ def convert(entry: dict, threads: int, force: bool) -> str:
     if state_path.exists() and not force:
         st = json.loads(state_path.read_text())
         if st["source"]["md5"] == entry["md5"]:
-            if st.get("format") == FORMAT:
+            out = ghap.DATA / ghap.item_rel(entry["product"], entry["year"], entry["month"])
+            local = all((out / name).exists() and (out / name).stat().st_size == st[key]["size"]
+                        for name, key in ((ghap.DATA_NAME, "data"), (ghap.VISUAL_NAME, "visual")))
+            if st.get("format") == FORMAT and local:
                 return f"{iid}: up to date"
             # Only the class picture changed between formats 1 and 2.
             old = ghap.DATA / ghap.item_rel(entry["product"], entry["year"], entry["month"])

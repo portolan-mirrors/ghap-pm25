@@ -37,12 +37,12 @@ from convert import grid_of, sha256_multihash, visual_grid  # noqa: E402
 
 gdal.UseExceptions()
 
-# Upper bounds in µg/m³ (the last class is open), with colours.
+# Upper bounds in µg/m³, inclusive (the last class is open), with colours.
 CHANGE = {
     "name": "change", "title": "Change in annual mean PM2.5",
     "breaks": [-20, -10, -5, -2, 2, 5, 10, 20],
-    "labels": ["fell by more than 20", "fell by 10 to 20", "fell by 5 to 10", "fell by 2 to 5",
-               "changed by less than 2", "rose by 2 to 5", "rose by 5 to 10",
+    "labels": ["fell by 20 or more", "fell by 10 to 20", "fell by 5 to 10", "fell by 2 to 5",
+               "changed by up to 2", "rose by 2 to 5", "rose by 5 to 10",
                "rose by 10 to 20", "rose by more than 20"],
     "colors": ["#053061", "#2166ac", "#4393c3", "#92c5de", "#f7f7f7", "#f4a582", "#d6604d",
                "#b2182b", "#67001f"],
@@ -50,7 +50,7 @@ CHANGE = {
 SEASONAL = {
     "name": "seasonal-range", "title": "Seasonal range of monthly mean PM2.5",
     "breaks": [5, 10, 20, 40, 80],
-    "labels": ["under 5", "5 to 10", "10 to 20", "20 to 40", "40 to 80", "over 80"],
+    "labels": ["5 or less", "5 to 10", "10 to 20", "20 to 40", "40 to 80", "over 80"],
     "colors": ["#f2f0f7", "#cbc9e2", "#9e9ac8", "#756bb1", "#54278f", "#2d004b"],
 }
 
