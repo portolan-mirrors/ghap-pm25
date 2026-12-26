@@ -113,7 +113,7 @@ LIMITS = [
 
 
 def background_shift() -> str:
-    """The measured fall of clean-air pixels between the first and last annual means."""
+    """The measured rise in clean-air pixels between the first and last annual means."""
     import json
     paths = sorted((ghap.STATE / "items").glob("pm25-yearly-*.json"))
     if len(paths) < 2:
@@ -140,8 +140,8 @@ def regional(first: dict, last: dict) -> str:
     if not (a and b and a["data_checksum"] == first["data"]["checksum"]
             and b["data_checksum"] == last["data"]["checksum"]):
         return ""
-    return (f"Most of the change is in sparsely monitored land north of 50° N: on a 0.1 "
-            f"degree subsample (`tools/regional.py`), {a['north_clean_percent']}% of the land "
+    return (f"Most of the change is in sparsely monitored land north of 50° N: counted at "
+            f"full resolution (`tools/regional.py`), {a['north_clean_percent']}% of the land "
             f"pixels there are at or below 5 µg/m³ in {first['year']} and "
             f"{b['north_clean_percent']}% in {last['year']}. ")
 
