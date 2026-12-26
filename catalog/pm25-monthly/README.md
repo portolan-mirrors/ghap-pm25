@@ -160,7 +160,7 @@ Output:
 2022-12 179.3
 ```
 
-More recipes, with the item index in DuckDB, are in [AGENTS.md](AGENTS.md).
+The grid and quirks are in [AGENTS.md](AGENTS.md); the DuckDB item-index recipes in the [yearly guide](../pm25-yearly/AGENTS.md) work on this collection's `items.parquet` too.
 
 ## Accuracy
 
