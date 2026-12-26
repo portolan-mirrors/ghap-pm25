@@ -17,7 +17,7 @@ CC BY 4.0.
 
 Two collections, `pm25-yearly` and `pm25-monthly`. Each item has the upstream
 NetCDF grid as a uint16 COG of its stored values (tenths of a µg/m³, fill 65535,
-EPSG:4326), a paletted picture in the WHO 2021 guideline classes on the
+EPSG:4326), a paletted picture in PM2.5 concentration bands (edges up to 35 µg/m³ at the WHO 2021 annual reference levels) on the
 zoom-8 Web Mercator grid so maps draw full resolution, and a link to the
 NetCDF on Zenodo. The daily grids (about 900 GB of zipped NetCDF on Zenodo)
 are not mirrored.

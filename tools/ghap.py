@@ -42,16 +42,17 @@ BOUNDS = (-180.0, -90.0, 180.0, 90.0)
 # reference levels (AQG and interim targets), named as reference values only:
 # a band says how high the concentration is, not that a period meets a
 # guideline (WHO sets annual and 24-hour levels, no monthly one). 50 and 75
-# are this mirror's breaks.
+# are this mirror's breaks among the annual bands (they are WHO 24-hour
+# interim targets, not annual levels).
 CLASSES = [
     (5.0, 1, "0 to 5 µg/m³: upper edge 5, the WHO 2021 annual AQG level, a reference value only", "#1a9641"),
     (10.0, 2, "5 to 10 µg/m³: upper edge 10, the WHO annual interim target 4 level, a reference value only", "#a6d96a"),
     (15.0, 3, "10 to 15 µg/m³: upper edge 15, the WHO annual interim target 3 level, a reference value only", "#ffffbf"),
     (25.0, 4, "15 to 25 µg/m³: upper edge 25, the WHO annual interim target 2 level, a reference value only", "#fdae61"),
     (35.0, 5, "25 to 35 µg/m³: upper edge 35, the WHO annual interim target 1 level, a reference value only", "#f46d43"),
-    (50.0, 6, "35 to 50 µg/m³: this mirror's band, no WHO level", "#d73027"),
-    (75.0, 7, "50 to 75 µg/m³: this mirror's band, no WHO level", "#a50026"),
-    (None, 8, "over 75 µg/m³: this mirror's band, no WHO level", "#54002a"),
+    (50.0, 6, "35 to 50 µg/m³: above the WHO annual interim target 1 level (35); 50 is not a WHO annual level", "#d73027"),
+    (75.0, 7, "50 to 75 µg/m³: the 50 and 75 edges are not WHO annual levels", "#a50026"),
+    (None, 8, "over 75 µg/m³: 75 is not a WHO annual level", "#54002a"),
 ]
 CLASS_NODATA = 0
 CLASS_NAMES = {1: "pm25-0-5", 2: "pm25-5-10", 3: "pm25-10-15", 4: "pm25-15-25",

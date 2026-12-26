@@ -112,7 +112,7 @@ LIMITS = [
     "Table 0.1), used as reference values. WHO sets no monthly guideline, so on the monthly "
     "maps a band only says how high the concentration is; even for an annual mean, a modelled "
     "1 km value is not a compliance test. The 50 and 75 µg/m³ breaks are this mirror's, not "
-    "WHO levels.",
+    "WHO annual levels (WHO uses them as 24-hour interim targets).",
     "**Pixel shares are not area shares.** `ghap:aqg_pixel_percent` counts 0.01 degree "
     "pixels, which shrink towards the poles, so high latitudes weigh more than their area.",
     "**Not for site compliance.** A 1 km modelled mean is not a regulatory monitor reading.",
