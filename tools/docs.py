@@ -125,11 +125,25 @@ def background_shift() -> str:
     return (
         "**Early years read higher in remote regions.** Land pixels at or below 5 µg/m³ go "
         f"from {share(first):.1f}% in {first['year']} to {share(last):.1f}% in {last['year']} "
-        "(annual means). Most of the change is in sparsely monitored land north of 50° N: "
-        "on a 0.1 degree subsample of the 2000 and 2022 COGs (Zenodo record version 2), "
-        "0.5% of the land pixels there are at or below 5 µg/m³ in 2000 and 70.5% in 2022. "
-        "Part of that trend may come from the model and its inputs rather than the air, so "
+        "(annual means). "
+        + regional(first, last)
+        + "Part of that trend may come from the model and its inputs rather than the air, so "
         "treat long-term trends in remote regions with care.")
+
+
+def regional(first: dict, last: dict) -> str:
+    """The north-of-50 N figures from state/regional.json, while they describe these COGs."""
+    import json
+    path = ghap.STATE / "regional.json"
+    got = json.loads(path.read_text()) if path.exists() else {}
+    a, b = got.get(first["id"]), got.get(last["id"])
+    if not (a and b and a["data_checksum"] == first["data"]["checksum"]
+            and b["data_checksum"] == last["data"]["checksum"]):
+        return ""
+    return (f"Most of the change is in sparsely monitored land north of 50° N: on a 0.1 "
+            f"degree subsample (`tools/regional.py`), {a['north_clean_percent']}% of the land "
+            f"pixels there are at or below 5 µg/m³ in {first['year']} and "
+            f"{b['north_clean_percent']}% in {last['year']}. ")
 
 
 def related(coll: str) -> str:

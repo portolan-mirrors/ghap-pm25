@@ -177,6 +177,17 @@ def main() -> int:
                                  "this run did not build; rebuild it locally")
             subprocess.run([sys.executable, str(ghap.ROOT / "tools" / "make_overview.py"),
                             "--collection", coll], check=True)
+    yearly = sorted(s["id"] for s in states.values() if s["collection"] == "pm25-yearly")
+    if yearly and {yearly[0], yearly[-1]} & due_ids:
+        # The regional figures need both end years' COGs; when only one is
+        # local, the docs drop the sentence until a local run measures again.
+        ends = [states[i] for i in (yearly[0], yearly[-1])]
+        if all((ghap.DATA / ghap.item_rel(s["product"], s["year"], s["month"])
+                / ghap.DATA_NAME).exists() for s in ends):
+            subprocess.run([sys.executable, str(ghap.ROOT / "tools" / "regional.py")], check=True)
+        else:
+            print("regional figures not re-measured (an end year's COG is not local); "
+                  "run tools/regional.py locally", flush=True)
     up_path.write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n")
     subprocess.run([sys.executable, str(ghap.ROOT / "tools" / "build_catalog.py"),
                     "--link-data"], check=True)

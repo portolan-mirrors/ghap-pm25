@@ -65,6 +65,8 @@ fails when a rebuild would change a tracked file.
 * `state/overviews/<collection>.json`: the collection overview's digests.
 * `state/lossless.json`: per item, whether every pixel of `pm25.tif` equals
   its NetCDF (`tools/verify_lossless.py`).
+* `state/regional.json`: the north-of-50 N clean-pixel shares of the first and
+  last annual means (`tools/regional.py`), printed while their checksums match.
 * `state/queries.json`: the documented recipes' output against the
   published catalog (`tools/run_queries.py`).
 
@@ -79,6 +81,7 @@ cp /scratch/work/ghap-pm25/src/manifest.json state/upstream.json
 systemd-run --user --scope -p MemoryMax=40G .venv/bin/python tools/convert.py --workers 6 --threads 6
 .venv/bin/python tools/make_overview.py
 .venv/bin/python tools/verify_lossless.py
+.venv/bin/python tools/regional.py
 .venv/bin/python tools/build_catalog.py --link-data
 ```
 
