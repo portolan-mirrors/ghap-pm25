@@ -288,6 +288,33 @@ def stats_table(cst: list[dict], every: int = 1) -> str:
     return "\n".join(rows)
 
 
+def claim_checks(coll: str, cst: list[dict]) -> list[str]:
+    """DuckDB queries, in HTML comments, that return rows when a stated claim is false.
+
+    tests/test_doc_queries.py runs every such comment under catalog/ against the
+    published item index.
+    """
+    idx = f"{ghap.PUBLIC_BASE}/{coll}/items.parquet"
+    first, last = cst[0], cst[-1]
+    lines = [
+        f"<!-- Claim: {len(cst)} items. SELECT count(*) AS items FROM '{idx}' "
+        f"HAVING count(*) <> {len(cst)} -->",
+        f"<!-- Claim: the items run from {first['id']} to {last['id']}. "
+        f"SELECT min(id) AS first, max(id) AS last FROM '{idx}' "
+        f"HAVING min(id) <> '{first['id']}' OR max(id) <> '{last['id']}' -->",
+    ]
+    if coll == "pm25-yearly":
+        def share(st):
+            return round(100 * st["class_pixels"].get("1", 0) / st["valid_pixels"], 1)
+        lines.append(
+            f"<!-- Claim: pixels at or below 5 µg/m³ are {share(first)}% in {first['year']} and "
+            f"{share(last)}% in {last['year']}. SELECT id, \"ghap:aqg_pixel_percent\" FROM '{idx}' "
+            f"WHERE (id = '{first['id']}' AND round(\"ghap:aqg_pixel_percent\", 1) <> {share(first)}) "
+            f"OR (id = '{last['id']}' AND round(\"ghap:aqg_pixel_percent\", 1) <> {share(last)}) "
+            "-->")
+    return [*lines, ""]
+
+
 def derived_md(d: dict | None) -> list[str]:
     """The collection's derived picture (tools/make_change.py); None when it is not current."""
     if not d:
@@ -341,6 +368,7 @@ def collection_readme(coll: str, cst: list[dict], groups: dict, up: dict, querie
         f"The collection holds {len(cst)} items, one per {unit}, in {len(groups)} "
         f"{'decade' if cad == 'annual' else 'year'} groups. {trend}",
         "",
+        *claim_checks(coll, cst),
         "## Suggested uses",
         "",
         "- Population exposure and health-burden studies, as the paper itself does with this "
