@@ -19,4 +19,4 @@ The 12 monthly PM2.5 items for January 2016 to December 2016. See the collection
 | [pm25-monthly-2016-11](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/ghap-pm25/pm25-monthly/2016/pm25-monthly-2016-11/pm25-monthly-2016-11.json) | 14.1 | 35.7% |
 | [pm25-monthly-2016-12](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/ghap-pm25/pm25-monthly/2016/pm25-monthly-2016-12/pm25-monthly-2016-12.json) | 14.3 | 38.1% |
 
-Collection docs: [README](../README.md) · [AGENTS.md](../AGENTS.md). Licence CC BY 4.0.
+This group's [AGENTS.md](AGENTS.md) lists its item ids. Collection docs: [README](../README.md) · [AGENTS.md](../AGENTS.md). Licence CC BY 4.0.

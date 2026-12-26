@@ -19,4 +19,4 @@ The 12 monthly PM2.5 items for January 2019 to December 2019. See the collection
 | [pm25-monthly-2019-11](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/ghap-pm25/pm25-monthly/2019/pm25-monthly-2019-11/pm25-monthly-2019-11.json) | 10.7 | 39.4% |
 | [pm25-monthly-2019-12](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/ghap-pm25/pm25-monthly/2019/pm25-monthly-2019-12/pm25-monthly-2019-12.json) | 11.9 | 38.6% |
 
-Collection docs: [README](../README.md) · [AGENTS.md](../AGENTS.md). Licence CC BY 4.0.
+This group's [AGENTS.md](AGENTS.md) lists its item ids. Collection docs: [README](../README.md) · [AGENTS.md](../AGENTS.md). Licence CC BY 4.0.

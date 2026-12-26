@@ -19,4 +19,4 @@ The 12 monthly PM2.5 items for January 2012 to December 2012. See the collection
 | [pm25-monthly-2012-11](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/ghap-pm25/pm25-monthly/2012/pm25-monthly-2012-11/pm25-monthly-2012-11.json) | 13.7 | 33.8% |
 | [pm25-monthly-2012-12](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/ghap-pm25/pm25-monthly/2012/pm25-monthly-2012-12/pm25-monthly-2012-12.json) | 13.7 | 35.8% |
 
-Collection docs: [README](../README.md) · [AGENTS.md](../AGENTS.md). Licence CC BY 4.0.
+This group's [AGENTS.md](AGENTS.md) lists its item ids. Collection docs: [README](../README.md) · [AGENTS.md](../AGENTS.md). Licence CC BY 4.0.

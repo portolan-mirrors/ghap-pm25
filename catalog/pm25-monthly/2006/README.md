@@ -19,4 +19,4 @@ The 12 monthly PM2.5 items for January 2006 to December 2006. See the collection
 | [pm25-monthly-2006-11](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/ghap-pm25/pm25-monthly/2006/pm25-monthly-2006-11/pm25-monthly-2006-11.json) | 13.5 | 34.8% |
 | [pm25-monthly-2006-12](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/ghap-pm25/pm25-monthly/2006/pm25-monthly-2006-12/pm25-monthly-2006-12.json) | 15.1 | 34.3% |
 
-Collection docs: [README](../README.md) · [AGENTS.md](../AGENTS.md). Licence CC BY 4.0.
+This group's [AGENTS.md](AGENTS.md) lists its item ids. Collection docs: [README](../README.md) · [AGENTS.md](../AGENTS.md). Licence CC BY 4.0.

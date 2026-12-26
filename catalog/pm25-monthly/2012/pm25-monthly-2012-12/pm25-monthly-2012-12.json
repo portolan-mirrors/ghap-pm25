@@ -46,7 +46,7 @@
  ],
  "properties": {
   "title": "PM2.5, monthly mean, December 2012",
-  "description": "GlobalHighPM2.5 monthly mean ground-level PM2.5 for December 2012 at 0.01 degree (about 1 km), from `GHAP_PM2.5_M1K_201212_V2.nc` in Zenodo record 21961613. Land pixels range from 0.6 to 300.7 µg/m³ (pixel mean 13.7); 35.8% of land pixels are at or below the WHO annual guideline level of 5 µg/m³.",
+  "description": "GlobalHighPM2.5 monthly mean ground-level PM2.5 for December 2012 at 0.01 degree (about 1 km), from `GHAP_PM2.5_M1K_201212_V2.nc` in Zenodo record 21961613. Land pixels range from 0.6 to 300.7 µg/m³ (pixel mean 13.7); 35.8% of land pixels are at or below 5 µg/m³.",
   "datetime": null,
   "start_datetime": "2012-12-01T00:00:00Z",
   "end_datetime": "2012-12-31T23:59:59Z",
@@ -66,7 +66,7 @@
   "gsd": 1113,
   "ghap:product": "M1K",
   "ghap:zenodo_record": "21961613",
-  "ghap:aqg_pixel_percent": 35.8,
+  "ghap:pm25_le5_pixel_percent": 35.8,
   "sci:doi": "10.5281/zenodo.21961613",
   "renders": {
    "who-class": {

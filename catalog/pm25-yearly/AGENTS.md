@@ -14,7 +14,7 @@ EPSG:4326, 0.01 degree cells, upper-left corner (-180, 90), 36000 x 18000. Dista
 
 - Stored values are tenths of a µg/m³; apply `src.scales[0]` (0.1). 65535 is no data.
 - rasterio's `sample` returns the nodata value (65535) for sea points, not a mask: check it before scaling.
-- **Grid placement and units.** Cells are placed by their upper-left corner as the publisher's converter does, which may differ by half a cell from the NetCDF's "center" label. Details in the [root agent guide](../AGENTS.md#quirks).
+- **Grid placement.** Cells are placed by their upper-left corner as the publisher's converter does, which may differ by half a cell from the NetCDF's "center" label. Details in the [root agent guide](../AGENTS.md#quirks).
 
 ## Recipe: one year at a point
 
@@ -85,18 +85,18 @@ Output:
 2022 35.4
 ```
 
-## Recipe: the guideline share without reading rasters
+## Recipe: the share at or below 5 µg/m³ without reading rasters
 
-`ghap:aqg_pixel_percent` on each item is the percentage of land pixels at or below 5 µg/m³, counted at conversion.
+`ghap:pm25_le5_pixel_percent` on each item is the percentage of land pixels at or below 5 µg/m³, counted at conversion.
 
 ```python
 import duckdb
 
-# Share of land pixels at or below the WHO guideline level (5 µg/m³) in the
-# first and last year, from the item index alone (no raster read).
+# Share of land pixels at or below 5 µg/m³ (the WHO 2021 annual AQG level, a
+# reference value) in the first and last year, from the item index alone.
 url = "https://data.source.coop/portolan-mirrors/ghap-pm25/pm25-yearly/items.parquet"
 for row in duckdb.sql(f"""
-        SELECT id, "ghap:aqg_pixel_percent" FROM read_parquet('{url}')
+        SELECT id, "ghap:pm25_le5_pixel_percent" FROM read_parquet('{url}')
         WHERE id IN ('pm25-yearly-2000', 'pm25-yearly-2022') ORDER BY id""").fetchall():
     print(row)
 ```

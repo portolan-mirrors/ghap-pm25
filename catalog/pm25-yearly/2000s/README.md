@@ -17,4 +17,4 @@ The 10 annual PM2.5 items for 2000 to 2009. See the collection's [agent guide](.
 | [pm25-yearly-2008](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/ghap-pm25/pm25-yearly/2000s/pm25-yearly-2008/pm25-yearly-2008.json) | 15.3 | 20.8% |
 | [pm25-yearly-2009](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/ghap-pm25/pm25-yearly/2000s/pm25-yearly-2009/pm25-yearly-2009.json) | 14.7 | 17.1% |
 
-Collection docs: [README](../README.md) · [AGENTS.md](../AGENTS.md). Licence CC BY 4.0.
+This group's [AGENTS.md](AGENTS.md) lists its item ids. Collection docs: [README](../README.md) · [AGENTS.md](../AGENTS.md). Licence CC BY 4.0.

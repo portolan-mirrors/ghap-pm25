@@ -19,4 +19,4 @@ The 12 monthly PM2.5 items for January 2021 to December 2021. See the collection
 | [pm25-monthly-2021-11](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/ghap-pm25/pm25-monthly/2021/pm25-monthly-2021-11/pm25-monthly-2021-11.json) | 10.4 | 38.9% |
 | [pm25-monthly-2021-12](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/ghap-pm25/pm25-monthly/2021/pm25-monthly-2021-12/pm25-monthly-2021-12.json) | 11.5 | 37.8% |
 
-Collection docs: [README](../README.md) · [AGENTS.md](../AGENTS.md). Licence CC BY 4.0.
+This group's [AGENTS.md](AGENTS.md) lists its item ids. Collection docs: [README](../README.md) · [AGENTS.md](../AGENTS.md). Licence CC BY 4.0.

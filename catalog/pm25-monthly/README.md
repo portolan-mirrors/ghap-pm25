@@ -140,10 +140,10 @@ The Zenodo record reports cross-validation coefficients of determination (CV-R²
 ## Known limitations
 
 - **Modelled, not measured.** Each pixel is a machine-learning estimate from ground measurements, satellite products, reanalysis and model simulations ([record](https://zenodo.org/records/21975240)). The error figures above are global cross-validation statistics; the upstream publishes no per-pixel uncertainty layer, so error in a region with few monitors is not quantified here.
-- **Grid placement and units.** Cells are placed by their upper-left corner as the publisher's converter does, which may differ by half a cell from the NetCDF's "center" label. Details in the [root agent guide](../AGENTS.md#quirks).
+- **Grid placement.** Cells are placed by their upper-left corner as the publisher's converter does, which may differ by half a cell from the NetCDF's "center" label. Details in the [root agent guide](../AGENTS.md#quirks).
 - **Times are UTC.** The record notes that "the data are recorded in UTC time".
 - **The bands are concentration ranges, not compliance.** Their edges up to 35 µg/m³ are the WHO 2021 *annual-mean* guideline and interim-target levels ([WHO 2021](https://www.who.int/publications/i/item/9789240034228), Table 0.1), used as reference values. WHO sets no monthly guideline, so on the monthly maps a band only says how high the concentration is; even for an annual mean, a modelled 1 km value is not a compliance test. The 50 and 75 µg/m³ breaks are this mirror's, not WHO annual levels (WHO uses them as 24-hour interim targets).
-- **Pixel shares are not area shares.** `ghap:aqg_pixel_percent` counts 0.01 degree pixels, which shrink towards the poles, so high latitudes weigh more than their area.
+- **Pixel shares are not area shares.** `ghap:pm25_le5_pixel_percent` counts 0.01 degree pixels, which shrink towards the poles, so high latitudes weigh more than their area.
 - **Not for site compliance.** A 1 km modelled mean is not a regulatory monitor reading.
 - **Early years read higher in remote regions.** Land pixels at or below 5 µg/m³ go from 0.5% in 2000 to 32.7% in 2022 (annual means). Most of the change is in sparsely monitored land north of 50° N: counted at full resolution (`tools/regional.py`), 0.6% of the land pixels there are at or below 5 µg/m³ in 2000 and 71.2% in 2022. Part of that trend may come from the model and its inputs rather than the air, so treat long-term trends in remote regions with care.
 

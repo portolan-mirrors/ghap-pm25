@@ -19,4 +19,4 @@ The 12 monthly PM2.5 items for January 2002 to December 2002. See the collection
 | [pm25-monthly-2002-11](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/ghap-pm25/pm25-monthly/2002/pm25-monthly-2002-11/pm25-monthly-2002-11.json) | 11.9 | 24.5% |
 | [pm25-monthly-2002-12](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/ghap-pm25/pm25-monthly/2002/pm25-monthly-2002-12/pm25-monthly-2002-12.json) | 12.3 | 22.9% |
 
-Collection docs: [README](../README.md) · [AGENTS.md](../AGENTS.md). Licence CC BY 4.0.
+This group's [AGENTS.md](AGENTS.md) lists its item ids. Collection docs: [README](../README.md) · [AGENTS.md](../AGENTS.md). Licence CC BY 4.0.
