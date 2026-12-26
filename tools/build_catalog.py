@@ -209,7 +209,9 @@ def build_item(st: dict, up: dict, group_rel: str) -> dict:
             f"(about 1 km), from `{st['source']['key']}` in Zenodo record {rec['record']}. "
             f"Land pixels range from {to_ug(stats['minimum'])} to {to_ug(stats['maximum'])} µg/m³ "
             f"(pixel mean {to_ug(stats['mean'])}); {aqg_share}% of land pixels are at or below "
-            "the WHO annual guideline level of 5 µg/m³."),
+            "5 µg/m³"
+            + (" (the WHO 2021 annual AQG level, a reference value)." if cadence == "annual"
+               else ".")),
         "datetime": None,
         "start_datetime": start,
         "end_datetime": end,
@@ -219,7 +221,7 @@ def build_item(st: dict, up: dict, group_rel: str) -> dict:
         "gsd": 1113,
         "ghap:product": st["product"],
         "ghap:zenodo_record": rec["record"],
-        "ghap:aqg_pixel_percent": aqg_share,
+        "ghap:pm25_le5_pixel_percent": aqg_share,
         "sci:doi": rec["doi"],
         "renders": {
             "who-class": {

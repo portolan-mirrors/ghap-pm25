@@ -113,13 +113,13 @@ LIMITS = [
     "maps a band only says how high the concentration is; even for an annual mean, a modelled "
     "1 km value is not a compliance test. The 50 and 75 µg/m³ breaks are this mirror's, not "
     "WHO annual levels (WHO uses them as 24-hour interim targets).",
-    "**Pixel shares are not area shares.** `ghap:aqg_pixel_percent` counts 0.01 degree "
+    "**Pixel shares are not area shares.** `ghap:pm25_le5_pixel_percent` counts 0.01 degree "
     "pixels, which shrink towards the poles, so high latitudes weigh more than their area.",
     "**Not for site compliance.** A 1 km modelled mean is not a regulatory monitor reading.",
 ]
 
 GRID_POINTER = (
-    "**Grid placement and units.** Cells are placed by their upper-left corner as the publisher's converter does, which may differ by half a cell from the NetCDF's \"center\" label. Details in the [root agent guide](../AGENTS.md#quirks).")
+    "**Grid placement.** Cells are placed by their upper-left corner as the publisher's converter does, which may differ by half a cell from the NetCDF's \"center\" label. Details in the [root agent guide](../AGENTS.md#quirks).")
 
 
 def quickstart(coll: str) -> list[str]:
@@ -350,9 +350,9 @@ def claim_checks(coll: str, cst: list[dict]) -> list[str]:
             return round(100 * st["class_pixels"].get("1", 0) / st["valid_pixels"], 1)
         lines.append(
             f"<!-- Claim: pixels at or below 5 µg/m³ are {share(first)}% in {first['year']} and "
-            f"{share(last)}% in {last['year']}. SELECT id, \"ghap:aqg_pixel_percent\" FROM '{idx}' "
-            f"WHERE (id = '{first['id']}' AND round(\"ghap:aqg_pixel_percent\", 1) <> {share(first)}) "
-            f"OR (id = '{last['id']}' AND round(\"ghap:aqg_pixel_percent\", 1) <> {share(last)}) "
+            f"{share(last)}% in {last['year']}. SELECT id, \"ghap:pm25_le5_pixel_percent\" FROM '{idx}' "
+            f"WHERE (id = '{first['id']}' AND round(\"ghap:pm25_le5_pixel_percent\", 1) <> {share(first)}) "
+            f"OR (id = '{last['id']}' AND round(\"ghap:pm25_le5_pixel_percent\", 1) <> {share(last)}) "
             "-->")
     return [*lines, ""]
 
@@ -487,9 +487,9 @@ def collection_agents(coll: str, cst: list[dict], groups: dict, up: dict, querie
             "",
             output(queries, "timeseries"),
             "",
-            "## Recipe: the guideline share without reading rasters",
+            "## Recipe: the share at or below 5 µg/m³ without reading rasters",
             "",
-            "`ghap:aqg_pixel_percent` on each item is the percentage of land pixels at or below "
+            "`ghap:pm25_le5_pixel_percent` on each item is the percentage of land pixels at or below "
             "5 µg/m³, counted at conversion.",
             "",
             code("python", recipes.WHO_SHARE),
@@ -581,7 +581,8 @@ def group_readme(coll: str, g: str, gst: list[dict], up: dict) -> str:
         "",
         *rows,
         "",
-        "Collection docs: [README](../README.md) · [AGENTS.md](../AGENTS.md). Licence CC BY 4.0.",
+        "This group's [AGENTS.md](AGENTS.md) lists its item ids. Collection docs: "
+        "[README](../README.md) · [AGENTS.md](../AGENTS.md). Licence CC BY 4.0.",
     ])
 
 

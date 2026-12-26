@@ -44,11 +44,11 @@ for month in range(1, 13):
 
 WHO_SHARE = '''import duckdb
 
-# Share of land pixels at or below the WHO guideline level (5 µg/m³) in the
-# first and last year, from the item index alone (no raster read).
+# Share of land pixels at or below 5 µg/m³ (the WHO 2021 annual AQG level, a
+# reference value) in the first and last year, from the item index alone.
 url = "https://data.source.coop/portolan-mirrors/ghap-pm25/pm25-yearly/items.parquet"
 for row in duckdb.sql(f"""
-        SELECT id, "ghap:aqg_pixel_percent" FROM read_parquet('{url}')
+        SELECT id, "ghap:pm25_le5_pixel_percent" FROM read_parquet('{url}')
         WHERE id IN ('pm25-yearly-2000', 'pm25-yearly-2022') ORDER BY id""").fetchall():
     print(row)'''
 
