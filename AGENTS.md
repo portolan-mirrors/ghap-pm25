@@ -51,7 +51,8 @@ blocked). Other mirrors read Zenodo from the same VM.
 under `catalog/`, the styles and the `items.parquet` files, from `state/`.
 `tools/docs.py` holds the prose, `tools/recipes.py` the documented code,
 `tools/ghap.py` the grid, the WHO classes and the paths.
-`tools/make_overview.py` renders overviews and thumbnails, `tools/icon.py`
+`tools/make_overview.py` renders overviews and thumbnails, `tools/make_change.py`
+the change and seasonal-range pictures, `tools/icon.py`
 the icon. Nothing under `catalog/` is hand-written; `tests/test_generated.py`
 fails when a rebuild would change a tracked file.
 
@@ -67,6 +68,8 @@ fails when a rebuild would change a tracked file.
   its NetCDF (`tools/verify_lossless.py`).
 * `state/regional.json`: the north-of-50 N clean-pixel shares of the first and
   last annual means (`tools/regional.py`), printed while their checksums match.
+* `state/derived/<collection>.json`: the change and seasonal-range pictures'
+  inputs, classes and digests (`tools/make_change.py`).
 * `state/queries.json`: the documented recipes' output against the
   published catalog (`tools/run_queries.py`).
 
@@ -82,6 +85,7 @@ systemd-run --user --scope -p MemoryMax=40G .venv/bin/python tools/convert.py --
 .venv/bin/python tools/make_overview.py
 .venv/bin/python tools/verify_lossless.py
 .venv/bin/python tools/regional.py
+.venv/bin/python tools/make_change.py
 .venv/bin/python tools/build_catalog.py --link-data
 ```
 

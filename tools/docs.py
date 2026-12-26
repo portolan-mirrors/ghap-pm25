@@ -111,6 +111,9 @@ LIMITS = [
     "**Not for site compliance.** A 1 km modelled mean is not a regulatory monitor reading.",
 ]
 
+GRID_POINTER = (
+    "**Grid placement and units.** Cells are placed by their upper-left corner as the publisher's converter does, which may differ by half a cell from the NetCDF's \"center\" label; values are uint16 tenths of a µg/m³. Details in the [root agent guide](../AGENTS.md#quirks).")
+
 
 def background_shift() -> str:
     """The measured rise in clean-air pixels between the first and last annual means."""
@@ -285,6 +288,34 @@ def stats_table(cst: list[dict], every: int = 1) -> str:
     return "\n".join(rows)
 
 
+def derived_md(coll: str) -> list[str]:
+    """The collection's derived picture (tools/make_change.py), while its inputs are current."""
+    import json
+    p = ghap.STATE / "derived" / f"{coll}.json"
+    if not p.exists():
+        return []
+    d = json.loads(p.read_text())
+    states = {q.stem: json.loads(q.read_text()) for q in (ghap.STATE / "items").glob("*.json")}
+    if any(states.get(i["id"], {}).get("data", {}).get("checksum") != i["data_checksum"]
+           for i in d["inputs"]):
+        return []
+    rows = ["| Class | µg/m³ | Colour | Share of land pixels |", "|---|---|---|---|"]
+    for c in d["classes"]:
+        share = 100 * d["class_pixels"][str(c["value"])] / d["valid_pixels"]
+        rows.append(f"| {c['value']} | {c['description']} | `{c['color']}` | {share:.1f}% |")
+    return [
+        f"## {d['title']}",
+        "",
+        f"The collection asset `{d['name']}` (`{d['name']}.tif`, style "
+        f"`styles/{d['name']}.json`) maps the {d['note']}, from the items' `pm25.tif` "
+        f"averaged onto a 2.4 km Web Mercator grid, as an RGBA picture "
+        "(`tools/make_change.py`). Shares count 2.4 km pixels, not area:",
+        "",
+        *rows,
+        "",
+    ]
+
+
 def collection_readme(coll: str, cst: list[dict], groups: dict, up: dict, queries: dict) -> str:
     cad = CADENCE[coll]
     unit = "year" if cad == "annual" else "month"
@@ -320,9 +351,11 @@ def collection_readme(coll: str, cst: list[dict], groups: dict, up: dict, querie
         "",
         "- Population exposure and health-burden studies, as the paper itself does with this "
         f"dataset ([Wei et al. 2023]({PAPER})).",
-        "- Comparing places and years against the WHO 2021 guideline levels.",
-        *(["- Seasonal patterns that the annual mean hides."]
-          if cad == "monthly" else []),
+        *(["- Comparing places and years against the WHO 2021 guideline levels."]
+          if cad == "annual" else
+          ["- Seasonal patterns that the annual mean hides, and comparing months between "
+           "places (the WHO guideline is an annual mean: compare against it with "
+           "[pm25-yearly](../pm25-yearly/README.md))."]),
         "",
         "Not suited to: regulatory compliance at a site, street-scale (sub-kilometre) "
         "contrasts, or single pollution episodes (use the upstream daily grids).",
@@ -341,6 +374,7 @@ def collection_readme(coll: str, cst: list[dict], groups: dict, up: dict, querie
         "Web Mercator 611 m pixels, for maps at full resolution. |",
         "| `source` | The upstream NetCDF on Zenodo, with its size and md5. |",
         "",
+        *derived_md(coll),
         "## WHO guideline classes",
         "",
         class_table(),
@@ -363,7 +397,8 @@ def collection_readme(coll: str, cst: list[dict], groups: dict, up: dict, querie
         "",
         "## Known limitations",
         "",
-        *[f"- {x}" for x in LIMITS + ([background_shift()] if background_shift() else [])],
+        *[f"- {x}" for x in [LIMITS[0], GRID_POINTER, *LIMITS[3:]]
+          + ([background_shift()] if background_shift() else [])],
         "",
         "## Licence and provenance",
         "",
@@ -439,7 +474,7 @@ def collection_agents(coll: str, cst: list[dict], groups: dict, up: dict, querie
         *(["- The monthly NetCDF's global attribute `GranuleID` reads `..._D1K_...` (daily) "
            "upstream; the file name and contents are monthly. The COG keeps the attribute as "
            "found."] if cad == "monthly" else []),
-        f"- {LIMITS[1]}",
+        f"- {GRID_POINTER}",
         "",
         *recipes_md,
         "",
@@ -479,7 +514,7 @@ def group_readme(coll: str, g: str, gst: list[dict], up: dict) -> str:
         "",
         nav(f"{coll}/{g}/catalog.json"),
         "",
-        group_description(coll, g, gst).replace("../AGENTS.md", "AGENTS.md"),
+        group_description(coll, g, gst),
         "",
         *rows,
         "",

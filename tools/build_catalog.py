@@ -346,6 +346,46 @@ def style(coll: str, st: dict, ov_rel: str, label: str) -> dict:
     }
 
 
+def derived(coll: str, states: dict[str, dict]) -> dict | None:
+    """state/derived/<coll>.json while every input still matches its item state."""
+    p = ghap.STATE / "derived" / f"{coll}.json"
+    if not p.exists():
+        return None
+    d = json.loads(p.read_text())
+    if any(states.get(i["id"], {}).get("data", {}).get("checksum") != i["data_checksum"]
+           for i in d["inputs"]):
+        return None
+    return d
+
+
+def derived_style(coll: str, d: dict) -> dict:
+    attribution = "Wei et al. (2023), GlobalHighPM2.5, CC BY 4.0"
+    legend = "; ".join(f"{c['color']} {c['description']} µg/m³" for c in d["classes"])
+    return {
+        "version": 8,
+        "name": f"{d['title']} ({d['note']})",
+        "metadata": {"portolan:description": (
+            f"{d['title']}: {d['note']}, from the items' pm25.tif averaged onto the "
+            f"zoom-{ghap.OVERVIEW_ZOOM} Web Mercator grid (2.4 km), over Esri World Light Gray. "
+            f"Classes: {legend}. Made by tools/make_change.py; no data is transparent. Needs "
+            "maplibre-cog-protocol for cog:// sources.")},
+        "sources": {
+            "basemap": {"type": "raster", "tileSize": 256,
+                        "attribution": "Esri, HERE, Garmin, (c) OpenStreetMap contributors",
+                        "tiles": ["https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/"
+                                  "World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"]},
+            "derived": {"type": "raster", "tileSize": 256,
+                        "url": "cog://" + public_url(f"{coll}/{d['name']}.tif"),
+                        "maxzoom": ghap.OVERVIEW_ZOOM, "attribution": attribution},
+        },
+        "layers": [
+            {"id": "basemap", "type": "raster", "source": "basemap"},
+            {"id": "derived", "type": "raster", "source": "derived",
+             "paint": {"raster-resampling": "nearest", "raster-opacity": 0.85}},
+        ],
+    }
+
+
 # ---------------------------------------------------------------- build
 
 def write_items_parquet(items: list[tuple[dict, str]], out: Path) -> None:
@@ -468,6 +508,42 @@ def main() -> int:
                 "file:size": p.stat().st_size,
                 "file:checksum": "1220" + hashlib.sha256(p.read_bytes()).hexdigest(),
             }
+        dv = derived(coll, {s["id"]: s for s in cst})
+        derived_assets = {}
+        if dv:
+            sname = dv["name"]
+            st_json = derived_style(coll, dv)
+            dump(cdir / "styles" / f"{sname}.json", st_json)
+            p = cdir / "styles" / f"{sname}.json"
+            styles[f"style-{sname}"] = {
+                "href": f"./styles/{sname}.json", "type": "application/vnd.mapbox.style+json",
+                "roles": ["style"], "title": st_json["name"],
+                "description": st_json["metadata"]["portolan:description"],
+                "file:size": p.stat().st_size,
+                "file:checksum": "1220" + hashlib.sha256(p.read_bytes()).hexdigest(),
+            }
+            ins = [next(s for s in cst if s["id"] == i["id"]) for i in dv["inputs"]]
+            derived_assets[sname] = {
+                "href": f"./{sname}.tif", "type": COG, "roles": ["visual"],
+                "title": f"{dv['title']}, {dv['note']} (2.4 km)",
+                "description": (
+                    f"{dv['title']}: {dv['note']}. Each input pm25.tif averaged onto the "
+                    f"zoom-{ghap.OVERVIEW_ZOOM} Web Mercator grid (2.4 km), then classed and "
+                    "written as 8-bit RGBA in the class colours (alpha 0 where any input has "
+                    "no data). Classes: "
+                    + "; ".join(f"{c['color']} {c['description']} µg/m³" for c in dv["classes"])
+                    + ". A picture, not data: read the items' pm25.tif for values. Inputs: "
+                    + ", ".join(i["id"] for i in dv["inputs"]) + "."),
+                "file:size": dv["size"], "file:checksum": dv["checksum"],
+                "proj:code": "EPSG:3857", "proj:shape": dv["shape"],
+                "proj:transform": dv["transform"], "data_type": "uint8",
+                "bands": [{"name": n, "data_type": "uint8"} for n in ("red", "green", "blue")]
+                + [{"name": "alpha", "data_type": "uint8",
+                    "description": "255 where every input has a value, 0 elsewhere"}],
+                "start_datetime": period(ins[0])[0], "end_datetime": period(ins[-1])[1],
+            }
+            if args.link_data and (ghap.DATA / coll / f"{sname}.tif").exists():
+                link(ghap.DATA / coll / f"{sname}.tif", cdir / f"{sname}.tif")
         if args.link_data and (ghap.DATA / coll / "overview.tif").exists():
             link(ghap.DATA / coll / "overview.tif", cdir / "overview.tif")
         if not args.no_parquet:
@@ -552,6 +628,7 @@ def main() -> int:
                         "description": "255 where PM2.5 has a value, 0 elsewhere"}],
                     "start_datetime": period(ov_item)[0], "end_datetime": period(ov_item)[1],
                 },
+                **derived_assets,
                 "thumbnail": {"href": "./thumbnail.png", "type": "image/png",
                               "roles": ["thumbnail"],
                               "title": f"PM2.5 in WHO guideline classes, {ov_label}",
