@@ -56,7 +56,7 @@
  "classes": [
   {
    "value": 1,
-   "description": "under 5",
+   "description": "5 or less",
    "color": "#f2f0f7"
   },
   {

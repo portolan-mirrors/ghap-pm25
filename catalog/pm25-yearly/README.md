@@ -4,6 +4,10 @@
 
 How much fine particulate matter people breathe near the ground, as the annual mean of each year from 2000 to 2022, on a 0.01 degree grid (about 1.1 km at the equator) covering all land except Antarctica. Jing Wei (Peking University) and co-authors estimate it by machine learning from ground monitors, satellite aerosol products, reanalysis and model simulations, with no gaps ([Wei et al. 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10724144/)). The collection holds 23 items, one per year, in 3 decade groups. The land pixel mean was 14.4 µg/m³ in 2000 and 11.5 µg/m³ in 2022; the table below gives every year.
 
+<!-- Claim: 23 items. SELECT count(*) AS items FROM 'https://data.source.coop/portolan-mirrors/ghap-pm25/pm25-yearly/items.parquet' HAVING count(*) <> 23 -->
+<!-- Claim: the items run from pm25-yearly-2000 to pm25-yearly-2022. SELECT min(id) AS first, max(id) AS last FROM 'https://data.source.coop/portolan-mirrors/ghap-pm25/pm25-yearly/items.parquet' HAVING min(id) <> 'pm25-yearly-2000' OR max(id) <> 'pm25-yearly-2022' -->
+<!-- Claim: pixels at or below 5 µg/m³ are 0.5% in 2000 and 32.7% in 2022. SELECT id, "ghap:aqg_pixel_percent" FROM 'https://data.source.coop/portolan-mirrors/ghap-pm25/pm25-yearly/items.parquet' WHERE (id = 'pm25-yearly-2000' AND round("ghap:aqg_pixel_percent", 1) <> 0.5) OR (id = 'pm25-yearly-2022' AND round("ghap:aqg_pixel_percent", 1) <> 32.7) -->
+
 ## Suggested uses
 
 - Population exposure and health-burden studies, as the paper itself does with this dataset ([Wei et al. 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10724144/)).
@@ -24,7 +28,7 @@ Not suited to: regulatory compliance at a site, street-scale (sub-kilometre) con
 | Asset | What it is |
 |---|---|
 | `data` (`pm25.tif`) | One uint16 band, PM2.5 in tenths of a µg/m³ (scale 0.1), 65535 = no data, EPSG:4326, 36000 x 18000 pixels, the NetCDF's stored values (see Licence and provenance for the pixel check). |
-| `who-class` (`who-class.tif`) | The same grid in the eight classes below, paletted, Web Mercator 611 m pixels, for maps at full resolution. |
+| `who-class` (`who-class.tif`) | The data in the eight classes below, reprojected by nearest neighbour to a 611 m Web Mercator grid, paletted, for maps at full resolution; its pixel indices differ from `pm25.tif`'s. |
 | `source` | The upstream NetCDF on Zenodo, with its size and md5. |
 
 ## Change in annual mean PM2.5
@@ -33,11 +37,11 @@ The collection asset `change` (`change.tif`, style `styles/change.json`) maps th
 
 | Class | µg/m³ | Colour | Share of land pixels |
 |---|---|---|---|
-| 1 | fell by more than 20 | `#053061` | 0.5% |
+| 1 | fell by 20 or more | `#053061` | 0.5% |
 | 2 | fell by 10 to 20 | `#2166ac` | 6.2% |
 | 3 | fell by 5 to 10 | `#4393c3` | 33.1% |
 | 4 | fell by 2 to 5 | `#92c5de` | 39.2% |
-| 5 | changed by less than 2 | `#f7f7f7` | 13.0% |
+| 5 | changed by up to 2 | `#f7f7f7` | 13.0% |
 | 6 | rose by 2 to 5 | `#f4a582` | 3.5% |
 | 7 | rose by 5 to 10 | `#d6604d` | 3.0% |
 | 8 | rose by 10 to 20 | `#b2182b` | 1.5% |

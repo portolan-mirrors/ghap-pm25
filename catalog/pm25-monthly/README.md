@@ -4,6 +4,9 @@
 
 How much fine particulate matter people breathe near the ground, as the monthly mean of each month from January 2000 to December 2022, on a 0.01 degree grid (about 1.1 km at the equator) covering all land except Antarctica. Jing Wei (Peking University) and co-authors estimate it by machine learning from ground monitors, satellite aerosol products, reanalysis and model simulations, with no gaps ([Wei et al. 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10724144/)). The collection holds 276 items, one per month, in 23 year groups. The table below gives the land pixel mean of each January and July, which shows the seasonal swing; every month's figures are in its item description.
 
+<!-- Claim: 276 items. SELECT count(*) AS items FROM 'https://data.source.coop/portolan-mirrors/ghap-pm25/pm25-monthly/items.parquet' HAVING count(*) <> 276 -->
+<!-- Claim: the items run from pm25-monthly-2000-01 to pm25-monthly-2022-12. SELECT min(id) AS first, max(id) AS last FROM 'https://data.source.coop/portolan-mirrors/ghap-pm25/pm25-monthly/items.parquet' HAVING min(id) <> 'pm25-monthly-2000-01' OR max(id) <> 'pm25-monthly-2022-12' -->
+
 ## Suggested uses
 
 - Population exposure and health-burden studies, as the paper itself does with this dataset ([Wei et al. 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10724144/)).
@@ -44,7 +47,7 @@ Not suited to: regulatory compliance at a site, street-scale (sub-kilometre) con
 | Asset | What it is |
 |---|---|
 | `data` (`pm25.tif`) | One uint16 band, PM2.5 in tenths of a µg/m³ (scale 0.1), 65535 = no data, EPSG:4326, 36000 x 18000 pixels, the NetCDF's stored values (see Licence and provenance for the pixel check). |
-| `who-class` (`who-class.tif`) | The same grid in the eight classes below, paletted, Web Mercator 611 m pixels, for maps at full resolution. |
+| `who-class` (`who-class.tif`) | The data in the eight classes below, reprojected by nearest neighbour to a 611 m Web Mercator grid, paletted, for maps at full resolution; its pixel indices differ from `pm25.tif`'s. |
 | `source` | The upstream NetCDF on Zenodo, with its size and md5. |
 
 ## Seasonal range of monthly mean PM2.5
@@ -53,7 +56,7 @@ The collection asset `seasonal-range` (`seasonal-range.tif`, style `styles/seaso
 
 | Class | µg/m³ | Colour | Share of land pixels |
 |---|---|---|---|
-| 1 | under 5 | `#f2f0f7` | 38.8% |
+| 1 | 5 or less | `#f2f0f7` | 38.8% |
 | 2 | 5 to 10 | `#cbc9e2` | 31.7% |
 | 3 | 10 to 20 | `#9e9ac8` | 13.9% |
 | 4 | 20 to 40 | `#756bb1` | 7.4% |

@@ -591,7 +591,7 @@
     "visual"
    ],
    "title": "Seasonal range of monthly mean PM2.5, highest minus lowest monthly mean in 2022 (2.4 km)",
-   "description": "Seasonal range of monthly mean PM2.5: highest minus lowest monthly mean in 2022. Each input pm25.tif averaged onto the zoom-6 Web Mercator grid (2.4 km), then classed and written as 8-bit RGBA in the class colours (alpha 0 where any input has no data). Classes: #f2f0f7 under 5 µg/m³; #cbc9e2 5 to 10 µg/m³; #9e9ac8 10 to 20 µg/m³; #756bb1 20 to 40 µg/m³; #54278f 40 to 80 µg/m³; #2d004b over 80 µg/m³. A picture, not data: read the items' pm25.tif for values. Inputs: pm25-monthly-2022-01, pm25-monthly-2022-02, pm25-monthly-2022-03, pm25-monthly-2022-04, pm25-monthly-2022-05, pm25-monthly-2022-06, pm25-monthly-2022-07, pm25-monthly-2022-08, pm25-monthly-2022-09, pm25-monthly-2022-10, pm25-monthly-2022-11, pm25-monthly-2022-12.",
+   "description": "Seasonal range of monthly mean PM2.5: highest minus lowest monthly mean in 2022. Each input pm25.tif averaged onto the zoom-6 Web Mercator grid (2.4 km), then classed and written as 8-bit RGBA in the class colours (alpha 0 where any input has no data). Classes: #f2f0f7 5 or less µg/m³; #cbc9e2 5 to 10 µg/m³; #9e9ac8 10 to 20 µg/m³; #756bb1 20 to 40 µg/m³; #54278f 40 to 80 µg/m³; #2d004b over 80 µg/m³. A picture, not data: read the items' pm25.tif for values. Inputs: pm25-monthly-2022-01, pm25-monthly-2022-02, pm25-monthly-2022-03, pm25-monthly-2022-04, pm25-monthly-2022-05, pm25-monthly-2022-06, pm25-monthly-2022-07, pm25-monthly-2022-08, pm25-monthly-2022-09, pm25-monthly-2022-10, pm25-monthly-2022-11, pm25-monthly-2022-12.",
    "file:size": 5981838,
    "file:checksum": "122092bbd018f5bb6393be02d5ccc8c7cfb2d6156597aa59af5d6cdab27f9256513e",
    "proj:code": "EPSG:3857",
@@ -649,9 +649,9 @@
     "default"
    ],
    "title": "PM2.5 in WHO guideline classes, December 2022 (newest period)",
-   "description": "PM2.5 for December 2022 in the eight WHO-guideline classes over Esri World Light Gray. Zooms 0 to 6 draw the collection's 2.4 km overview; from zoom 7 the item's full-resolution class picture. Colours come from the COGs' own palettes; no data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
-   "file:size": 1637,
-   "file:checksum": "1220a7b7775ffea093ea185043580cb45c24ad7dcf91601df1b1bc55d21fb960bad6"
+   "description": "PM2.5 for December 2022 in the eight WHO-guideline classes over Esri World Light Gray. Zooms 0 to 6 draw the collection's 2.4 km overview (made from this period); from zoom 7 the item's full-resolution class picture. Colours come from the COGs' own palettes; no data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
+   "file:size": 1661,
+   "file:checksum": "12203a3e31e9426a536531363d72a9709eef57478f3fe7510134bd4a940c448f3184"
   },
   "style-who-class-2000-01": {
    "href": "./styles/who-class-2000-01.json",
@@ -660,9 +660,9 @@
     "style"
    ],
    "title": "PM2.5 in WHO guideline classes, January 2000 (first period)",
-   "description": "PM2.5 for January 2000 in the eight WHO-guideline classes over Esri World Light Gray. Zooms 0 to 6 draw the collection's 2.4 km overview; from zoom 7 the item's full-resolution class picture. Colours come from the COGs' own palettes; no data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
-   "file:size": 1635,
-   "file:checksum": "1220eae9c0e25f05e9a10a8cba1f9c0518328c4a4323bf1e06280742902784c93fdd"
+   "description": "PM2.5 for January 2000 in the eight WHO-guideline classes over Esri World Light Gray. Every zoom draws the item's own class picture (its MODE overviews at low zoom, full resolution when zoomed in). Colours come from the COGs' own palettes; no data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
+   "file:size": 1207,
+   "file:checksum": "1220620a3f38f328de6cac5060d5f9c4f0469f3d28bf5d02a0774599b4628166677e"
   },
   "style-seasonal-range": {
    "href": "./styles/seasonal-range.json",
@@ -671,9 +671,9 @@
     "style"
    ],
    "title": "Seasonal range of monthly mean PM2.5 (highest minus lowest monthly mean in 2022)",
-   "description": "Seasonal range of monthly mean PM2.5: highest minus lowest monthly mean in 2022, from the items' pm25.tif averaged onto the zoom-6 Web Mercator grid (2.4 km), over Esri World Light Gray. Classes: #f2f0f7 under 5 µg/m³; #cbc9e2 5 to 10 µg/m³; #9e9ac8 10 to 20 µg/m³; #756bb1 20 to 40 µg/m³; #54278f 40 to 80 µg/m³; #2d004b over 80 µg/m³. Made by tools/make_change.py; no data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
-   "file:size": 1387,
-   "file:checksum": "122046e3acb149d6b85c79cf4d31bbf139172b0a0daca85c22c8e1a62a761cfdc12e"
+   "description": "Seasonal range of monthly mean PM2.5: highest minus lowest monthly mean in 2022, from the items' pm25.tif averaged onto the zoom-6 Web Mercator grid (2.4 km), over Esri World Light Gray. Classes: #f2f0f7 5 or less µg/m³; #cbc9e2 5 to 10 µg/m³; #9e9ac8 10 to 20 µg/m³; #756bb1 20 to 40 µg/m³; #54278f 40 to 80 µg/m³; #2d004b over 80 µg/m³. Made by tools/make_change.py; no data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
+   "file:size": 1389,
+   "file:checksum": "122086d58e814db58a1c6421fdda9e2c7b8bb20b08cfab884015497c4fb1d540acca"
   }
  }
 }

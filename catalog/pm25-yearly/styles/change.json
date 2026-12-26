@@ -2,7 +2,7 @@
  "version": 8,
  "name": "Change in annual mean PM2.5 (2022 annual mean minus 2000 annual mean)",
  "metadata": {
-  "portolan:description": "Change in annual mean PM2.5: 2022 annual mean minus 2000 annual mean, from the items' pm25.tif averaged onto the zoom-6 Web Mercator grid (2.4 km), over Esri World Light Gray. Classes: #053061 fell by more than 20 µg/m³; #2166ac fell by 10 to 20 µg/m³; #4393c3 fell by 5 to 10 µg/m³; #92c5de fell by 2 to 5 µg/m³; #f7f7f7 changed by less than 2 µg/m³; #f4a582 rose by 2 to 5 µg/m³; #d6604d rose by 5 to 10 µg/m³; #b2182b rose by 10 to 20 µg/m³; #67001f rose by more than 20 µg/m³. Made by tools/make_change.py; no data is transparent. Needs maplibre-cog-protocol for cog:// sources."
+  "portolan:description": "Change in annual mean PM2.5: 2022 annual mean minus 2000 annual mean, from the items' pm25.tif averaged onto the zoom-6 Web Mercator grid (2.4 km), over Esri World Light Gray. Classes: #053061 fell by 20 or more µg/m³; #2166ac fell by 10 to 20 µg/m³; #4393c3 fell by 5 to 10 µg/m³; #92c5de fell by 2 to 5 µg/m³; #f7f7f7 changed by up to 2 µg/m³; #f4a582 rose by 2 to 5 µg/m³; #d6604d rose by 5 to 10 µg/m³; #b2182b rose by 10 to 20 µg/m³; #67001f rose by more than 20 µg/m³. Made by tools/make_change.py; no data is transparent. Needs maplibre-cog-protocol for cog:// sources."
  },
  "sources": {
   "basemap": {

@@ -37,7 +37,7 @@ Paris: 12.8 µg/m³
 
 ## Quirks
 
-- **Georeferencing.** The NetCDF `lat`/`lon` arrays are labelled "center of grid cells" yet start at exactly 90 and -180 and drift in float32 to -90.028 and 179.792. This mirror places the grid as the publisher's own converter does ([nc2geotiff.py](https://zenodo.org/records/21975240/files/nc2geotiff_codes.zip)): upper-left corner (-180, 90), 0.01 degree cells. If the arrays were meant as centres, every cell sits half a cell (0.005 degree, about 550 m) north-west of its true place.
+- **Georeferencing.** The NetCDF `lat`/`lon` arrays are labelled "center of grid cells" yet start at exactly 90 and -180 and drift in float32 to -90.028 and 179.792. This mirror places the grid as the publisher's own converter does ([nc2geotiff.py](https://zenodo.org/records/21975240/files/nc2geotiff_codes.zip)): upper-left corner (-180, 90), 0.01 degree cells. If the arrays were meant as centres of a regular 0.01 degree grid, this places every cell half a cell (0.005 degree, about 550 m) south-east of its true place, and the correction is a shift north-west. The float32 arrays themselves drift further from a regular grid.
 - **Units.** Values are stored as uint16 tenths of a µg/m³ (scale 0.1, offset 0, fill 65535), as upstream. GDAL and rasterio return the stored integers unless you apply the scale.
 - **Times are UTC.** The record notes that "the data are recorded in UTC time".
 

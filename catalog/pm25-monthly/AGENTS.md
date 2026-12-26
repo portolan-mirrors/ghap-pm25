@@ -52,7 +52,7 @@ To list months from the index instead of building URLs, read `https://data.sourc
 
 ## Related
 
-[pm25-yearly](../pm25-yearly/README.md) holds the annual means on the same grid; a pixel's row and column are the same in both, so they join by position.
+[pm25-yearly](../pm25-yearly/README.md) holds the annual means on the same grid; a pixel's row and column are the same in both, so they join by position. The masks differ: yearly items have 153,922,300 valid pixels, monthly items 152,577,803 to 152,577,804, so a pixel can hold a value in one and 65535 in the other: mask 65535 in both rasters before a join.
 
 ## Provenance
 

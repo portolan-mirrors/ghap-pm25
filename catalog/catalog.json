@@ -6,7 +6,7 @@
  ],
  "id": "ghap-pm25",
  "title": "GlobalHighPM2.5 (GHAP): 1 km ground-level PM2.5 over global land",
- "description": "A Portolan mirror of GlobalHighPM2.5, the PM2.5 product of Wei et al.'s GlobalHighAirPollutants (GHAP) series: gap-free ground-level fine particulate matter over all land at 0.01 degree (about 1 km), as yearly and monthly means for 2000-2022, converted from the Zenodo NetCDF to COGs that keep the stored values, each with a picture in the WHO 2021 guideline classes. CC BY 4.0. Read the [agent guide](AGENTS.md) before you script reads.",
+ "description": "A Portolan mirror of GlobalHighPM2.5, the PM2.5 product of Wei et al.'s GlobalHighAirPollutants (GHAP) series: gap-free ground-level fine particulate matter over all land except Antarctica at 0.01 degree (about 1 km), as yearly and monthly means for 2000-2022, converted from the Zenodo NetCDF to COGs that keep the stored values, each with a picture in the WHO 2021 guideline classes. CC BY 4.0. Read the [agent guide](AGENTS.md) before you script reads.",
  "updated": "2026-08-17T09:55:45Z",
  "ghap:zenodo_main_record": "21975240",
  "links": [

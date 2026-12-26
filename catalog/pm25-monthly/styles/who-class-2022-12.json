@@ -2,7 +2,7 @@
  "version": 8,
  "name": "PM2.5 in WHO guideline classes, December 2022",
  "metadata": {
-  "portolan:description": "PM2.5 for December 2022 in the eight WHO-guideline classes over Esri World Light Gray. Zooms 0 to 6 draw the collection's 2.4 km overview; from zoom 7 the item's full-resolution class picture. Colours come from the COGs' own palettes; no data is transparent. Needs maplibre-cog-protocol for cog:// sources."
+  "portolan:description": "PM2.5 for December 2022 in the eight WHO-guideline classes over Esri World Light Gray. Zooms 0 to 6 draw the collection's 2.4 km overview (made from this period); from zoom 7 the item's full-resolution class picture. Colours come from the COGs' own palettes; no data is transparent. Needs maplibre-cog-protocol for cog:// sources."
  },
  "sources": {
   "basemap": {

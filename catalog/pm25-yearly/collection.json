@@ -339,7 +339,7 @@
     "visual"
    ],
    "title": "Change in annual mean PM2.5, 2022 annual mean minus 2000 annual mean (2.4 km)",
-   "description": "Change in annual mean PM2.5: 2022 annual mean minus 2000 annual mean. Each input pm25.tif averaged onto the zoom-6 Web Mercator grid (2.4 km), then classed and written as 8-bit RGBA in the class colours (alpha 0 where any input has no data). Classes: #053061 fell by more than 20 µg/m³; #2166ac fell by 10 to 20 µg/m³; #4393c3 fell by 5 to 10 µg/m³; #92c5de fell by 2 to 5 µg/m³; #f7f7f7 changed by less than 2 µg/m³; #f4a582 rose by 2 to 5 µg/m³; #d6604d rose by 5 to 10 µg/m³; #b2182b rose by 10 to 20 µg/m³; #67001f rose by more than 20 µg/m³. A picture, not data: read the items' pm25.tif for values. Inputs: pm25-yearly-2000, pm25-yearly-2022.",
+   "description": "Change in annual mean PM2.5: 2022 annual mean minus 2000 annual mean. Each input pm25.tif averaged onto the zoom-6 Web Mercator grid (2.4 km), then classed and written as 8-bit RGBA in the class colours (alpha 0 where any input has no data). Classes: #053061 fell by 20 or more µg/m³; #2166ac fell by 10 to 20 µg/m³; #4393c3 fell by 5 to 10 µg/m³; #92c5de fell by 2 to 5 µg/m³; #f7f7f7 changed by up to 2 µg/m³; #f4a582 rose by 2 to 5 µg/m³; #d6604d rose by 5 to 10 µg/m³; #b2182b rose by 10 to 20 µg/m³; #67001f rose by more than 20 µg/m³. A picture, not data: read the items' pm25.tif for values. Inputs: pm25-yearly-2000, pm25-yearly-2022.",
    "file:size": 7724745,
    "file:checksum": "1220f09f4bc00a3c75f0bd8398fc39c58d1a94a07944fdf9fa9d9c613bb77c1a2e85",
    "proj:code": "EPSG:3857",
@@ -397,9 +397,9 @@
     "default"
    ],
    "title": "PM2.5 in WHO guideline classes, 2022 (newest period)",
-   "description": "PM2.5 for 2022 in the eight WHO-guideline classes over Esri World Light Gray. Zooms 0 to 6 draw the collection's 2.4 km overview; from zoom 7 the item's full-resolution class picture. Colours come from the COGs' own palettes; no data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
-   "file:size": 1614,
-   "file:checksum": "12203ad01de1d5383a5e012574d8c73bb3530a74660743c5abda6f3c3e8ac84ba0d9"
+   "description": "PM2.5 for 2022 in the eight WHO-guideline classes over Esri World Light Gray. Zooms 0 to 6 draw the collection's 2.4 km overview (made from this period); from zoom 7 the item's full-resolution class picture. Colours come from the COGs' own palettes; no data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
+   "file:size": 1638,
+   "file:checksum": "1220b1d3e5ba8e2a3d87d9199ef4105a5e8fb01eebc1bbb3477d9c14f83103bca85f"
   },
   "style-who-class-2000": {
    "href": "./styles/who-class-2000.json",
@@ -408,9 +408,9 @@
     "style"
    ],
    "title": "PM2.5 in WHO guideline classes, 2000 (first period)",
-   "description": "PM2.5 for 2000 in the eight WHO-guideline classes over Esri World Light Gray. Zooms 0 to 6 draw the collection's 2.4 km overview; from zoom 7 the item's full-resolution class picture. Colours come from the COGs' own palettes; no data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
-   "file:size": 1614,
-   "file:checksum": "12205c117ff6a8c0dffda004815d54a7b2d22c90146e0633a2a5e4b0634f3bd9f13a"
+   "description": "PM2.5 for 2000 in the eight WHO-guideline classes over Esri World Light Gray. Every zoom draws the item's own class picture (its MODE overviews at low zoom, full resolution when zoomed in). Colours come from the COGs' own palettes; no data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
+   "file:size": 1187,
+   "file:checksum": "1220db3ca18f22c06e22a744cffeeff8a66e29dcd34e4aec42dda9e49b089e7cc3f6"
   },
   "style-change": {
    "href": "./styles/change.json",
@@ -419,9 +419,9 @@
     "style"
    ],
    "title": "Change in annual mean PM2.5 (2022 annual mean minus 2000 annual mean)",
-   "description": "Change in annual mean PM2.5: 2022 annual mean minus 2000 annual mean, from the items' pm25.tif averaged onto the zoom-6 Web Mercator grid (2.4 km), over Esri World Light Gray. Classes: #053061 fell by more than 20 µg/m³; #2166ac fell by 10 to 20 µg/m³; #4393c3 fell by 5 to 10 µg/m³; #92c5de fell by 2 to 5 µg/m³; #f7f7f7 changed by less than 2 µg/m³; #f4a582 rose by 2 to 5 µg/m³; #d6604d rose by 5 to 10 µg/m³; #b2182b rose by 10 to 20 µg/m³; #67001f rose by more than 20 µg/m³. Made by tools/make_change.py; no data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
-   "file:size": 1517,
-   "file:checksum": "1220ca09cb02a96b07755cbda5eef6f6382230b05b8a4d9d15d7f79042419b439f27"
+   "description": "Change in annual mean PM2.5: 2022 annual mean minus 2000 annual mean, from the items' pm25.tif averaged onto the zoom-6 Web Mercator grid (2.4 km), over Esri World Light Gray. Classes: #053061 fell by 20 or more µg/m³; #2166ac fell by 10 to 20 µg/m³; #4393c3 fell by 5 to 10 µg/m³; #92c5de fell by 2 to 5 µg/m³; #f7f7f7 changed by up to 2 µg/m³; #f4a582 rose by 2 to 5 µg/m³; #d6604d rose by 5 to 10 µg/m³; #b2182b rose by 10 to 20 µg/m³; #67001f rose by more than 20 µg/m³. Made by tools/make_change.py; no data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
+   "file:size": 1511,
+   "file:checksum": "12209e001195e6bedf3e4a237e9791e3d3ce568909a05237ab9f4cb4c3d539b6cfc9"
   }
  }
 }

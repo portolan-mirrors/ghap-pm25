@@ -16,7 +16,7 @@
  "classes": [
   {
    "value": 1,
-   "description": "fell by more than 20",
+   "description": "fell by 20 or more",
    "color": "#053061"
   },
   {
@@ -36,7 +36,7 @@
   },
   {
    "value": 5,
-   "description": "changed by less than 2",
+   "description": "changed by up to 2",
    "color": "#f7f7f7"
   },
   {
