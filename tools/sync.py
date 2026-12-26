@@ -33,6 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import convert  # noqa: E402
 import fetch  # noqa: E402
 import ghap  # noqa: E402
+import make_change  # noqa: E402
 import verify_lossless  # noqa: E402
 
 MAX_DUE = 20  # about 8 min each on a 4-core runner
@@ -187,15 +188,16 @@ def main() -> int:
         if subprocess.run([sys.executable, str(ghap.ROOT / "tools" / "regional.py")]).returncode:
             print("regional figures not re-measured (an end year's COG is not local or "
                   "stale); run tools/regional.py locally", flush=True)
-    inputs = set()
-    for p in (ghap.STATE / "derived").glob("*.json"):
-        inputs |= {i["id"] for i in json.loads(p.read_text())["inputs"]}
-    if inputs & due_ids:
-        # make_change.py needs every input COG locally; when one is missing the
-        # stale derived picture drops out of the catalog until a local rebuild.
-        if subprocess.run([sys.executable, str(ghap.ROOT / "tools" / "make_change.py")]).returncode:
-            print("derived pictures not rebuilt (an input COG is not local); run "
-                  "tools/make_change.py locally", flush=True)
+    states = item_states()
+    for coll in ghap.COLLECTIONS:
+        if make_change.due(coll, states):
+            # make_change.py needs every input COG locally; when one is missing
+            # the stale picture drops out of the catalog until a local rebuild.
+            cmd = [sys.executable, str(ghap.ROOT / "tools" / "make_change.py"),
+                   "--collection", coll]
+            if subprocess.run(cmd).returncode:
+                print(f"{coll}: derived picture not rebuilt (an input COG is not local); "
+                      "run tools/make_change.py locally", flush=True)
     up_path.write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n")
     subprocess.run([sys.executable, str(ghap.ROOT / "tools" / "build_catalog.py"),
                     "--link-data"], check=True)

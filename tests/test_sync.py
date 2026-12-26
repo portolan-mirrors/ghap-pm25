@@ -109,3 +109,30 @@ with tempfile.TemporaryDirectory() as tmp:
         raise AssertionError("a pixel difference must stop the sync")
     assert not path.exists(), "the unverified state must be removed"
 print("OK: a failed pixel check leaves the file due")
+
+# A new complete year makes the derived pictures due; unchanged inputs do not.
+import make_change  # noqa: E402
+
+
+def fake(coll, year, month, ck="c"):
+    iid = ghap.item_id("Y1K" if month is None else "M1K", year, month)
+    return iid, {"id": iid, "collection": coll, "year": year, "month": month,
+                 "data": {"checksum": ck}}
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    ghap.STATE = Path(tmp)
+    (Path(tmp) / "derived").mkdir()
+    states = dict(fake("pm25-monthly", 2022, m) for m in range(1, 13))
+    states.update(fake("pm25-yearly", y, None) for y in (2000, 2022))
+    for coll in ("pm25-monthly", "pm25-yearly"):
+        inputs, note = make_change.select(coll, states)
+        (Path(tmp) / "derived" / f"{coll}.json").write_text(json.dumps(
+            {"inputs": [{"id": s["id"], "data_checksum": "c"} for s in inputs]}))
+        assert not make_change.due(coll, states), coll
+    states.update(fake("pm25-monthly", 2023, m) for m in range(1, 13))
+    states.update([fake("pm25-yearly", 2023, None)])
+    assert make_change.due("pm25-monthly", states)
+    assert make_change.due("pm25-yearly", states)
+    assert make_change.current("pm25-monthly", states), "the old picture is still current"
+print("OK: a new complete year makes the derived pictures due")

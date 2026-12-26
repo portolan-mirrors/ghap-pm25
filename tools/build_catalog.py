@@ -32,6 +32,7 @@ from urllib.parse import urljoin
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import docs  # noqa: E402
+import make_change  # noqa: E402
 import ghap  # noqa: E402
 
 COG = "image/tiff; application=geotiff; profile=cloud-optimized"
@@ -348,14 +349,7 @@ def style(coll: str, st: dict, ov_rel: str, label: str) -> dict:
 
 def derived(coll: str, states: dict[str, dict]) -> dict | None:
     """state/derived/<coll>.json while every input still matches its item state."""
-    p = ghap.STATE / "derived" / f"{coll}.json"
-    if not p.exists():
-        return None
-    d = json.loads(p.read_text())
-    if any(states.get(i["id"], {}).get("data", {}).get("checksum") != i["data_checksum"]
-           for i in d["inputs"]):
-        return None
-    return d
+    return make_change.current(coll, states)
 
 
 def derived_style(coll: str, d: dict) -> dict:
@@ -640,7 +634,7 @@ def main() -> int:
             },
         }
         dump(cdir / "collection.json", cjson)
-        write_text(cdir / "README.md", docs.collection_readme(coll, cst, groups, up, queries))
+        write_text(cdir / "README.md", docs.collection_readme(coll, cst, groups, up, queries, dv))
         write_text(cdir / "AGENTS.md", docs.collection_agents(coll, cst, groups, up, queries))
         collections.append((coll, cjson, cst))
 

@@ -288,16 +288,9 @@ def stats_table(cst: list[dict], every: int = 1) -> str:
     return "\n".join(rows)
 
 
-def derived_md(coll: str) -> list[str]:
-    """The collection's derived picture (tools/make_change.py), while its inputs are current."""
-    import json
-    p = ghap.STATE / "derived" / f"{coll}.json"
-    if not p.exists():
-        return []
-    d = json.loads(p.read_text())
-    states = {q.stem: json.loads(q.read_text()) for q in (ghap.STATE / "items").glob("*.json")}
-    if any(states.get(i["id"], {}).get("data", {}).get("checksum") != i["data_checksum"]
-           for i in d["inputs"]):
+def derived_md(d: dict | None) -> list[str]:
+    """The collection's derived picture (tools/make_change.py); None when it is not current."""
+    if not d:
         return []
     rows = ["| Class | µg/m³ | Colour | Share of land pixels |", "|---|---|---|---|"]
     for c in d["classes"]:
@@ -316,7 +309,8 @@ def derived_md(coll: str) -> list[str]:
     ]
 
 
-def collection_readme(coll: str, cst: list[dict], groups: dict, up: dict, queries: dict) -> str:
+def collection_readme(coll: str, cst: list[dict], groups: dict, up: dict, queries: dict,
+                      dv: dict | None = None) -> str:
     cad = CADENCE[coll]
     unit = "year" if cad == "annual" else "month"
     newest = cst[-1]
@@ -374,7 +368,7 @@ def collection_readme(coll: str, cst: list[dict], groups: dict, up: dict, querie
         "Web Mercator 611 m pixels, for maps at full resolution. |",
         "| `source` | The upstream NetCDF on Zenodo, with its size and md5. |",
         "",
-        *derived_md(coll),
+        *derived_md(dv),
         "## WHO guideline classes",
         "",
         class_table(),

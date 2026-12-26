@@ -14,10 +14,15 @@ state/derived/<collection>.json (inputs and their checksums, class pixel
 counts, size, sha256). build_catalog.py adds it as a collection asset with
 its own style, while the input checksums match the item states.
 
-    python tools/make_change.py
+    python tools/make_change.py                          # both collections
+    python tools/make_change.py --collection pm25-monthly
+
+Exit code 1 when a collection was skipped because an input COG is missing
+or stale; nothing is written for that collection.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 import tempfile
@@ -60,11 +65,15 @@ def cog_path(st: dict) -> Path:
     return ghap.DATA / ghap.item_rel(st["product"], st["year"], st["month"]) / ghap.DATA_NAME
 
 
+class MissingInput(Exception):
+    pass
+
+
 def on_grid(st: dict) -> np.ndarray:
     """The item's PM2.5 in µg/m³, averaged onto the zoom-6 grid; NaN where no data."""
     path = cog_path(st)
     if not path.exists() or sha256_multihash(path) != st["data"]["checksum"]:
-        raise SystemExit(f"{st['id']}: {path} is not the COG its state describes")
+        raise MissingInput(f"{st['id']}: {path} is missing or not the COG its state describes")
     res, bounds = visual_grid(ghap.OVERVIEW_ZOOM)
     ds = gdal.Warp("", str(path), options=gdal.WarpOptions(
         format="MEM", dstSRS="EPSG:3857", outputBounds=bounds, xRes=res, yRes=res,
@@ -119,24 +128,85 @@ def write(collection: str, spec: dict, values: np.ndarray, inputs: list[dict],
     print(f"{collection}: {spec['name']}.tif from {len(inputs)} items, {state['size'] / 1e6:.1f} MB")
 
 
-def main() -> int:
-    yearly = states("pm25-yearly")
-    first, last = yearly[0], yearly[-1]
-    write("pm25-yearly", CHANGE, on_grid(last) - on_grid(first), [first, last],
-          f"{last['year']} annual mean minus {first['year']} annual mean")
-    monthly = states("pm25-monthly")
-    full = sorted({s["year"] for s in monthly
-                   if sum(t["year"] == s["year"] for t in monthly) == 12})
+def select(collection: str, states_by_id: dict[str, dict] | None = None) -> tuple[list[dict], str]:
+    """The inputs the collection's picture should have now, and its note."""
+    if states_by_id is None:
+        cst = states(collection)
+    else:
+        cst = sorted((s for s in states_by_id.values() if s["collection"] == collection),
+                     key=lambda s: (s["year"], s["month"] or 0))
+    if collection == "pm25-yearly":
+        if len(cst) < 2:
+            return [], ""
+        first, last = cst[0], cst[-1]
+        return [first, last], f"{last['year']} annual mean minus {first['year']} annual mean"
+    full = sorted({s["year"] for s in cst if sum(t["year"] == s["year"] for t in cst) == 12})
     if not full:
-        raise SystemExit("pm25-monthly: no complete year")
-    months = [s for s in monthly if s["year"] == full[-1]]
-    stack = np.stack([on_grid(s) for s in months])
-    with np.errstate(all="ignore"):
-        rng = np.nanmax(stack, axis=0) - np.nanmin(stack, axis=0)
-    rng[np.isnan(stack).any(axis=0)] = np.nan
-    write("pm25-monthly", SEASONAL, rng, months,
-          f"highest minus lowest monthly mean in {full[-1]}")
-    return 0
+        return [], ""
+    return ([s for s in cst if s["year"] == full[-1]],
+            f"highest minus lowest monthly mean in {full[-1]}")
+
+
+def recorded(collection: str) -> dict | None:
+    p = ghap.STATE / "derived" / f"{collection}.json"
+    return json.loads(p.read_text()) if p.exists() else None
+
+
+def current(collection: str, states_by_id: dict[str, dict]) -> dict | None:
+    """The recorded picture while every input still matches its item state."""
+    d = recorded(collection)
+    if d is None:
+        return None
+    if any(states_by_id.get(i["id"], {}).get("data", {}).get("checksum") != i["data_checksum"]
+           for i in d["inputs"]):
+        return None
+    return d
+
+
+def due(collection: str, states_by_id: dict[str, dict]) -> bool:
+    """True when the inputs the picture should have differ from the recorded ones."""
+    inputs, _ = select(collection, states_by_id)
+    d = recorded(collection)
+    want = [(s["id"], s["data"]["checksum"]) for s in inputs]
+    have = [(i["id"], i["data_checksum"]) for i in d["inputs"]] if d else []
+    return bool(inputs) and want != have
+
+
+def build(collection: str) -> None:
+    inputs, note = select(collection)
+    if not inputs:
+        raise MissingInput(f"{collection}: not enough items for the picture")
+    if collection == "pm25-yearly":
+        write(collection, CHANGE, on_grid(inputs[1]) - on_grid(inputs[0]), inputs, note)
+        return
+    # A running minimum and maximum keeps two grids in memory, not twelve.
+    lo = hi = None
+    gap = None
+    for st in inputs:
+        a = on_grid(st)
+        if lo is None:
+            lo, hi, gap = a.copy(), a.copy(), np.isnan(a)
+        else:
+            lo, hi, gap = np.fmin(lo, a), np.fmax(hi, a), gap | np.isnan(a)
+    rng = hi - lo
+    rng[gap] = np.nan
+    write(collection, SEASONAL, rng, inputs, note)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--collection", action="append", default=[])
+    args = ap.parse_args()
+    skipped = 0
+    for coll in ghap.COLLECTIONS:
+        if args.collection and coll not in args.collection:
+            continue
+        try:
+            build(coll)
+        except MissingInput as e:
+            print(f"skipped: {e}", flush=True)
+            skipped += 1
+    return 1 if skipped else 0
 
 
 if __name__ == "__main__":
